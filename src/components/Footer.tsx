@@ -43,6 +43,7 @@ export function Footer() {
               <li><Link href="/shop?category=tools" className="hover:text-orange-600">Tools</Link></li>
               <li><Link href="/shop?category=computer" className="hover:text-orange-600">Computer Parts</Link></li>
               <li><Link href="/shop?category=accessories" className="hover:text-orange-600">Accessories</Link></li>
+              <li><Link href="/shop?category=3d-printers-and-filaments" className="hover:text-orange-600">3D Printers &amp; Filaments</Link></li>
             </ul>
           </div>
 

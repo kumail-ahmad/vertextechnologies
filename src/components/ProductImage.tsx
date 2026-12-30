@@ -8,6 +8,7 @@ const CATEGORY_STUDIO_IMAGES: Record<string, string> = {
   tools: '/images/products/tools.jpg',
   computer: '/images/products/computer.jpg',
   accessories: '/images/products/accessories.jpg',
+  '3d-printers-and-filaments': '/images/products/3d-printers.jpg',
 };
 
 interface ProductImageProps {

@@ -49,6 +49,14 @@ export const SEED_CATEGORIES: Category[] = [
     sort_order: 6,
     is_active: true,
   },
+  {
+    id: 'cat-3d-printing',
+    name: '3D Printers & Filaments',
+    slug: '3d-printers-and-filaments',
+    description: 'Desktop FDM/Resin 3D printers, PLA+/PETG/ABS filaments, nozzles, and bulk spools.',
+    sort_order: 7,
+    is_active: true,
+  },
 ];
 
 const CAT_MAP = Object.fromEntries(SEED_CATEGORIES.map((c) => [c.slug, c]));
@@ -174,4 +182,22 @@ export const SEED_PRODUCTS: Product[] = [
   p('prod-cooling-pad', 'zebronics-dual-fan-cooling-pad', 'Zebronics NC3300 Dual-Fan Laptop Cooling Pad', 'VT-AC-011', 'Zebronics', 'accessories', 799, 10, 'Dual 120mm silent fans with retractable stand and dual USB pass-through ports.', false),
   p('prod-power-bank', 'ambrane-10000mah-20w-power-bank', 'Ambrane Stylo 10000mAh 20W Fast Charging Power Bank', 'VT-AC-012', 'Ambrane', 'accessories', 999, 13, 'Dual USB-A + Type-C PD input/output in a compact lithium-polymer shell.', false),
   p('prod-mini-ups', 'mini-ups-12v-wifi-router', 'Mini UPS 12V/9V Power Backup for Wi-Fi Router', 'VT-AC-013', 'Zebronics / Generic', 'accessories', 1299, 9, '8800mAh battery backup providing up to 4 hours of uninterrupted Wi-Fi during power cuts.', true),
+
+  // 7. 3D Printers, Filaments & Heavy Hardware
+  p('prod-bambu-a1', 'bambu-lab-a1-combo-3d-printer', 'Bambu Lab A1 High-Speed 3D Printer (256x256x256mm)', 'VT-3D-001', 'Bambu Lab', '3d-printers-and-filaments', 49999, 3, 'Full-auto calibration high-speed CoreXY/bed-slinger 3D printer with active flow rate compensation and 500mm/s speed.', true, 54999, { 'Build Volume': '256×256×256 mm', 'Max Speed': '500 mm/s', Nozzle: '0.4mm Hardened' }),
+  p('prod-creality-k1', 'creality-k1-corexy-3d-printer', 'Creality K1 Speedy CoreXY Enclosed 3D Printer', 'VT-3D-002', 'Creality', '3d-printers-and-filaments', 44999, 4, '600mm/s enclosed CoreXY 3D printer with dual-gear direct extruder and auto bed leveling.', true, 48999, { 'Build Volume': '220×220×250 mm', 'Max Speed': '600 mm/s' }),
+  p('prod-ender3-v3-ke', 'creality-ender-3-v3-ke-3d-printer', 'Creality Ender-3 V3 KE High-Speed 3D Printer', 'VT-3D-003', 'Creality', '3d-printers-and-filaments', 26999, 5, 'Klipper-powered 500mm/s 3D printer with Sprite direct extruder, CR-Touch auto leveling, and linear rail X-axis.', false, 29999),
+  p('prod-anycubic-m5s', 'anycubic-photon-mono-m5s-12k-resin', 'Anycubic Photon Mono M5s 12K Resin 3D Printer', 'VT-3D-004', 'Anycubic', '3d-printers-and-filaments', 35999, 2, '10.1-inch 12K monochrome LCD MSLA resin 3D printer with leveling-free smart printing.', false, 39999),
+  p('prod-pla-1kg', 'esun-pla-plus-1kg-filament-175mm', 'eSUN PLA+ 1.75mm 3D Printer Filament (1kg Spool)', 'VT-3D-005', 'eSUN', '3d-printers-and-filaments', 1299, 40, 'High-toughness 1.75mm PLA+ filament with ±0.03mm dimensional accuracy for crisp prints.', false),
+  p('prod-petg-1kg', 'creality-petg-1kg-filament-175mm', 'Creality CR-PETG 1.75mm Weather-Resistant Filament (1kg)', 'VT-3D-006', 'Creality', '3d-printers-and-filaments', 1399, 30, 'Durable, chemical- and moisture-resistant PETG filament for mechanical and outdoor parts.', false),
+  p('prod-filament-bulk-5kg', 'pla-plus-bulk-5kg-lab-pack', 'PLA+ 1.75mm Bulk Studio Pack (5 × 1kg Spools, Assorted)', 'VT-3D-007', 'eSUN / Creality', '3d-printers-and-filaments', 5799, 12, 'Heavy-volume 5kg filament bundle (Black, White, Grey, Orange, Blue) for labs and print farms.', false, 6495),
+  p('prod-filament-bulk-10kg', 'pla-plus-bulk-10kg-farm-pack', 'PLA+ 1.75mm Print-Farm Bulk Pack (10 × 1kg Spools)', 'VT-3D-008', 'eSUN / Creality', '3d-printers-and-filaments', 10999, 6, '10kg commercial print-farm filament pack with vacuum-sealed desiccant spools.', false, 12990),
+
+  // Heavy Lab, Bulk & High-End Hardware
+  p('prod-oscilloscope', 'hantek-dso2d15-150mhz-oscilloscope', 'Hantek DSO2D15 150MHz 2-Channel Digital Oscilloscope + AWG', 'VT-TL-013', 'Hantek', 'tools', 34999, 2, '1GSa/s 150MHz dual-channel digital storage oscilloscope with built-in 25MHz waveform generator.', true, 38999, { Bandwidth: '150 MHz', Channels: '2 + AWG', Sampling: '1 GSa/s' }),
+  p('prod-bench-psu', 'variable-dc-bench-power-supply-30v-10a', '30V 10A Digital Variable DC Bench Power Supply', 'VT-TL-014', 'Korad / Generic', 'tools', 5999, 6, '4-digit LED display regulated CC/CV lab power supply with USB 5V/2A output and OCP protection.', false),
+  p('prod-arduino-lab-50', 'arduino-uno-r3-bulk-lab-pack-50', 'Arduino Uno R3 Institutional Lab Pack (50 Boards + Cables)', 'VT-PB-007', 'Arduino Compatible', 'project-boards', 19999, 4, 'Heavy bulk lab pack of 50 tested ATmega328P Uno R3 boards with USB cables for schools & colleges.', false, 22450),
+  p('prod-esp32-bulk-100', 'esp32-devkit-v1-bulk-pack-100', 'ESP32 DevKit V1 Wi-Fi + BLE Bulk Maker Pack (100 Boards)', 'VT-PB-008', 'Espressif', 'project-boards', 36999, 3, '100-unit bulk pack of 30-pin ESP-WROOM-32 boards for IoT deployments and workshops.', false, 42900),
+  p('prod-rtx-4060', 'zotac-rtx-4060-8gb-gddr6-gpu', 'Zotac Gaming GeForce RTX 4060 8GB GDDR6 Graphics Card', 'VT-PC-013', 'Zotac', 'computer', 29999, 4, 'NVIDIA Ada Lovelace architecture 8GB GDDR6 GPU with DLSS 3 and IceStorm 2.0 dual-fan cooling.', true, 32999),
+  p('prod-2tb-nvme', 'kingston-kc3000-2tb-pcie4-nvme-ssd', 'Kingston KC3000 2TB PCIe 4.0 NVMe M.2 Internal SSD', 'VT-PC-014', 'Kingston', 'computer', 14999, 5, 'Up to 7,000MB/s read/write Gen4 NVMe SSD for workstations and high-speed builds.', false, 16999),
 ];

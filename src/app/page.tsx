@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
+  Box,
   Cpu,
   HardDrive,
   Headphones,
@@ -23,6 +24,7 @@ const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>
   tools: Wrench,
   computer: HardDrive,
   accessories: Headphones,
+  '3d-printers-and-filaments': Box,
 };
 
 const CATEGORY_THUMBS: Record<string, string> = {
@@ -32,6 +34,7 @@ const CATEGORY_THUMBS: Record<string, string> = {
   tools: '/images/products/tools.jpg',
   computer: '/images/products/computer.jpg',
   accessories: '/images/products/accessories.jpg',
+  '3d-printers-and-filaments': '/images/products/3d-printers.jpg',
 };
 
 export default async function HomePage() {
@@ -173,7 +176,7 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
           {categories.map((cat) => {
             const Icon = CATEGORY_ICONS[cat.slug] || Cpu;
             const thumb = CATEGORY_THUMBS[cat.slug];
