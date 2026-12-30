@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
     <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/60">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-600 text-white">
             <Lock className="h-4 w-4" />
           </span>
           <div>
@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
 
         {!configured && (
           <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
-            Supabase environment variables are not configured yet. Add your Supabase URL and keys to <code>.env.local</code> first.
+            Supabase environment variables are not detected in this build. Add <code>NEXT_PUBLIC_SUPABASE_URL</code>, <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, and <code>SUPABASE_SERVICE_ROLE_KEY</code> to <code>.env.local</code> (or Vercel Environment Variables) and <strong>redeploy</strong>.
           </div>
         )}
 
@@ -79,7 +79,8 @@ export default function AdminLoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+              placeholder="kumailahmad217@gmail.com"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm focus:border-orange-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
             />
           </div>
           <div>
@@ -91,13 +92,13 @@ export default function AdminLoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm focus:border-orange-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
             />
           </div>
           <button
             type="submit"
             disabled={loading || !configured}
-            className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className="w-full rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-50"
           >
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
