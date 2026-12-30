@@ -38,7 +38,7 @@ export default function TermsPage() {
             3. Pricing, Taxes &amp; Currency Settlement
           </h2>
           <p className="mt-2">
-            All prices are transparent with no hidden fees. Product prices are anchored in Indian Rupees (INR) and include applicable GST. The USD ($) view is provided for convenience; all Razorpay transactions settle in INR at the exact server-verified price. Separate US and international billing addresses are supported at checkout.
+            All prices are transparent with no hidden fees. Product prices are anchored in Indian Rupees (INR) and include applicable taxes. The USD ($) view is provided for convenience; all Razorpay transactions settle in INR at the exact server-verified price. Separate US and international billing addresses are supported at checkout.
           </p>
         </section>
 

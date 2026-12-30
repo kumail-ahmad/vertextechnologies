@@ -55,7 +55,6 @@ export default async function AdminInvoiceViewPage({
             <p className="text-xs text-zinc-600">
               Phone: {STORE_INFO.phone} • Email: {STORE_INFO.email}
             </p>
-            <p className="text-xs text-zinc-500">GSTIN: {STORE_INFO.gstin}</p>
           </div>
           <div className="text-right">
             <span className="inline-block rounded bg-orange-600 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
@@ -139,10 +138,6 @@ export default async function AdminInvoiceViewPage({
             <div className="flex justify-between text-zinc-600">
               <span>Shipping</span>
               <span>{invoice.shipping_inr === 0 ? 'Free' : formatPrice(invoice.shipping_inr, 'INR')}</span>
-            </div>
-            <div className="flex justify-between text-zinc-500">
-              <span>Incl. GST (18%)</span>
-              <span>{formatPrice(invoice.tax_inr, 'INR')}</span>
             </div>
             <div className="flex justify-between border-t border-zinc-200 pt-2 text-base font-extrabold">
               <span>Total</span>

@@ -35,7 +35,7 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-[#09090b]/95">
+    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur-md print:hidden dark:border-zinc-800 dark:bg-[#09090b]/95">
       {/* Top announcement bar */}
       <div className="bg-zinc-900 px-4 py-1.5 text-center text-xs font-medium text-zinc-100 dark:bg-zinc-950 dark:border-b dark:border-zinc-800">
         Main Market, Sonwar, Srinagar 190001 • Free shipping over{' '}

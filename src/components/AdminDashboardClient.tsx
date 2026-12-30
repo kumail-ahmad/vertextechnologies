@@ -1082,17 +1082,6 @@ export function AdminDashboardClient({
                   className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Customer GSTIN (Optional)</label>
-                <input
-                  type="text"
-                  value={invCustomer.customer_gstin}
-                  onChange={(e) =>
-                    setInvCustomer({ ...invCustomer, customer_gstin: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-                />
-              </div>
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-semibold">Billing Address</label>
                 <input
@@ -1220,7 +1209,7 @@ export function AdminDashboardClient({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold">Shipping (₹)</label>
+                <label className="mb-1 block text-xs font-semibold">Shipping (₹0 if ≥ ₹1,999)</label>
                 <input
                   type="number"
                   min={0}

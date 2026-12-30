@@ -9,7 +9,6 @@ export const STORE_INFO = {
   email: 'ayaanyousuf333@gmail.com',
   grievanceEmail: 'ayaanyousuf333@gmail.com',
   hours: 'Mon – Sat: 10:00 AM – 7:30 PM IST (Closed Sunday)',
-  gstin: '01AABCV0000A1Z5',
   freeShippingThresholdInr: 1999,
   flatShippingInr: 99,
 } as const;

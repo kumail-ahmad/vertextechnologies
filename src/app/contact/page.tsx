@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, FileText, Mail, MapPin, Phone } from 'lucide-react';
+import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { STORE_INFO } from '@/lib/constants';
 
 export default function ContactPage() {
@@ -40,9 +40,6 @@ export default function ContactPage() {
           <Clock className="h-5 w-5 text-orange-600" />
           <h2 className="mt-3 text-sm font-bold text-zinc-900 dark:text-white">Business Hours</h2>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{STORE_INFO.hours}</p>
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-            <FileText className="h-3.5 w-3.5" /> GSTIN: {STORE_INFO.gstin}
-          </p>
         </div>
       </div>
     </div>

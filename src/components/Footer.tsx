@@ -6,7 +6,7 @@ import { Logo } from './Logo';
 
 export function Footer() {
   return (
-    <footer className="border-t border-zinc-200 bg-stone-50 dark:border-zinc-800 dark:bg-[#09090b]">
+    <footer className="border-t border-zinc-200 bg-stone-50 print:hidden dark:border-zinc-800 dark:bg-[#09090b]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
@@ -57,7 +57,6 @@ export function Footer() {
               <li><Link href="/cart" className="hover:text-orange-600">Shopping Cart</Link></li>
               <li><Link href="/about" className="hover:text-orange-600">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-orange-600">Contact &amp; Location</Link></li>
-              <li><Link href="/admin" className="hover:text-orange-600">Admin Dashboard</Link></li>
             </ul>
           </div>
 
