@@ -21,9 +21,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Vertex Technologies — Electronics & Computer Parts | Srinagar',
+  title: 'Vertex Technologies — Electronics Hardware, Arduino & Computer Parts | Srinagar',
   description:
-    'Shop Arduino, ESP32, Raspberry Pi, sensors, electronic components, soldering tools, computer hardware, and accessories at Vertex Technologies, Main Market, Sonwar, Srinagar 190001.',
+    'Electronics & computer hardware store at Main Market, Sonwar, Srinagar 190001. Buy Arduino, ESP32, Raspberry Pi, sensors, ICs, soldering tools, SSDs, RAM, and accessories online.',
+  keywords: [
+    'Vertex Technologies Srinagar',
+    'electronics hardware store Srinagar',
+    'Arduino ESP32 Raspberry Pi Kashmir',
+    'electronic components sensors Sonwar',
+    'computer parts SSD RAM Srinagar',
+  ],
+  openGraph: {
+    title: 'Vertex Technologies — Electronics Hardware & Computer Parts',
+    description:
+      'Electronics hardware, microcontroller boards, sensors, soldering tools, and PC components at Main Market, Sonwar, Srinagar 190001.',
+    type: 'website',
+    locale: 'en_IN',
+  },
 };
 
 export default function RootLayout({
