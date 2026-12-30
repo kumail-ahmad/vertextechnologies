@@ -91,11 +91,39 @@ function p(
     compare_at_price_inr: compareAtPriceInr,
     stock,
     low_stock_threshold: 5,
-    image_url: null,
+    image_url: PRODUCT_IMAGE_OVERRIDES[id] || null,
     is_active: true,
     is_featured: isFeatured,
   };
 }
+
+const PRODUCT_IMAGE_OVERRIDES: Record<string, string> = {
+  "prod-nodemcu": "/images/products/real-nodemcu.jpg",
+  "prod-stm32": "/images/products/real-stm32.png",
+  "prod-capacitors": "/images/products/real-capacitors.jpg",
+  "prod-leds": "/images/products/real-leds.jpg",
+  "prod-breadboards": "/images/products/real-breadboard.jpg",
+  "prod-soldering-iron": "/images/products/real-soldering-iron.jpg",
+  "prod-wire-stripper": "/images/products/real-wire-stripper.jpg",
+  "prod-mouse": "/images/products/real-mouse.png",
+  "prod-ssd": "/images/products/real-ssd.jpg",
+  "prod-2tb-nvme": "/images/products/real-ssd.jpg",
+  "prod-hdd": "/images/products/real-hdd.jpg",
+  "prod-cooling-fan": "/images/products/real-cooling-fan.jpg",
+  "prod-pendrives": "/images/products/real-pendrive.jpg",
+  "prod-memory-cards": "/images/products/real-microsd.jpg",
+  "prod-webcam": "/images/products/real-webcam.jpg",
+  "prod-router": "/images/products/real-router.jpg",
+  "prod-oscilloscope": "/images/products/real-oscilloscope.jpg",
+  "prod-bambu-a1": "/images/products/real-3d-printer-bambu.png",
+  "prod-creality-k1": "/images/products/real-3d-printer-bambu.png",
+  "prod-ender3-v3-ke": "/images/products/3d-printers.jpg",
+  "prod-anycubic-m5s": "/images/products/3d-printers.jpg",
+  "prod-pla-1kg": "/images/products/real-filament.jpg",
+  "prod-petg-1kg": "/images/products/real-filament.jpg",
+  "prod-filament-bulk-5kg": "/images/products/real-filament.jpg",
+  "prod-filament-bulk-10kg": "/images/products/real-filament.jpg"
+};
 
 export const SEED_PRODUCTS: Product[] = [
   // 1. Project Boards

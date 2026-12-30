@@ -1,0 +1,20 @@
+{
+  "nodemcu": "/images/products/real-nodemcu.jpg",
+  "stm32": "/images/products/real-stm32.png",
+  "capacitors": "/images/products/real-capacitors.jpg",
+  "breadboard": "/images/products/real-breadboard.jpg",
+  "soldering-iron": "/images/products/real-soldering-iron.jpg",
+  "wire-stripper": "/images/products/real-wire-stripper.jpg",
+  "mouse": "/images/products/real-mouse.png",
+  "ssd": "/images/products/real-ssd.jpg",
+  "hdd": "/images/products/real-hdd.jpg",
+  "cooling-fan": "/images/products/real-cooling-fan.jpg",
+  "microsd": "/images/products/real-microsd.jpg",
+  "router": "/images/products/real-router.jpg",
+  "3d-printer-bambu": "/images/products/real-3d-printer-bambu.png",
+  "leds": "/images/products/real-leds.jpg",
+  "pendrive": "/images/products/real-pendrive.jpg",
+  "webcam": "/images/products/real-webcam.jpg",
+  "oscilloscope": "/images/products/real-oscilloscope.jpg",
+  "filament": "/images/products/real-filament.jpg"
+}

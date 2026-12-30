@@ -94,7 +94,6 @@ export default function AdminLoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="kumailahmad217@gmail.com"
               className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm focus:border-orange-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
             />
           </div>

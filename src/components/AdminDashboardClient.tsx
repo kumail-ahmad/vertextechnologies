@@ -486,7 +486,6 @@ export function AdminDashboardClient({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search products by name, SKU, brand..."
               className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             />
             <button
@@ -591,14 +590,12 @@ export function AdminDashboardClient({
               type="text"
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
-              placeholder="Category name"
               className="rounded-xl border border-zinc-200 px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             />
             <input
               type="text"
               value={newCatSlug}
               onChange={(e) => setNewCatSlug(e.target.value)}
-              placeholder="Slug (optional)"
               className="rounded-xl border border-zinc-200 px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             />
             <button
