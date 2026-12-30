@@ -41,8 +41,15 @@ export default function AdminLoginPage() {
       }
 
       if (!meData.isAdmin) {
+        const details = [
+          meData.serviceErr ? `serviceErr: ${meData.serviceErr}` : null,
+          meData.rlsErr ? `rlsErr: ${meData.rlsErr}` : null,
+          `hasServiceKey: ${meData.hasServiceKey}`,
+        ]
+          .filter(Boolean)
+          .join(' | ');
         setError(
-          `Signed in as ${meData.email} (UID: ${meData.userId}), but this user is not in public.admin_users yet. Run supabase/migrations/002_admin_user.sql in Supabase SQL Editor.`
+          `Signed in as ${meData.email} (UID: ${meData.userId}), but admin_users lookup failed (${details}).`
         );
         setLoading(false);
         return;
