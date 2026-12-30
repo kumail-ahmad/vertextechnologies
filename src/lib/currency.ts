@@ -1,6 +1,6 @@
 import { Currency } from './types';
 
-export const USD_EXCHANGE_RATE = Number(process.env.NEXT_PUBLIC_USD_RATE || 85);
+export const USD_EXCHANGE_RATE = Number(process.env.NEXT_PUBLIC_USD_RATE || 93.65);
 
 export function inrToUsd(priceInr: number): number {
   return Math.round((priceInr / USD_EXCHANGE_RATE) * 100) / 100;

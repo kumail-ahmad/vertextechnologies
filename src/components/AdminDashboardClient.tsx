@@ -6,17 +6,21 @@ import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   Database,
+  Download,
   Edit3,
   Eye,
   EyeOff,
   FileText,
   IndianRupee,
   LogOut,
+  Minus,
+  Package,
   Plus,
   ShoppingBag,
   Trash2,
   TrendingUp,
   Upload,
+  X,
 } from 'lucide-react';
 import { Category, Invoice, InvoiceItem, Order, OrderStatus, Product } from '@/lib/types';
 import { formatPrice } from '@/lib/currency';
@@ -30,6 +34,31 @@ interface AdminDashboardClientProps {
   initialInvoices: Invoice[];
 }
 
+function downloadCsv(filename: string, rows: Array<Record<string, unknown>>) {
+  if (rows.length === 0) return;
+  const headers = Object.keys(rows[0]);
+  const csv = [
+    headers.join(','),
+    ...rows.map((r) =>
+      headers
+        .map((h) => {
+          const v = r[h] ?? '';
+          const str = String(v).replace(/"/g, '""');
+          return `"${str}"`;
+        })
+        .join(',')
+    ),
+  ].join('\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export function AdminDashboardClient({
   adminEmail,
   initialProducts,
@@ -38,14 +67,18 @@ export function AdminDashboardClient({
   initialInvoices,
 }: AdminDashboardClientProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<'products' | 'categories' | 'orders' | 'invoices'>('products');
+  const [tab, setTab] = useState<'products' | 'categories' | 'orders' | 'invoices' | 'analytics'>('products');
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [invoices, setInvoices] = useState<Invoice[]>(initialInvoices);
   const [search, setSearch] = useState('');
+  const [lowStockOnly, setLowStockOnly] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [seeding, setSeeding] = useState(false);
+
+  // Selected Order Detail Modal
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   // Product Form Modal State
   const [editingProduct, setEditingProduct] = useState<Partial<Product> | null>(null);
@@ -80,7 +113,6 @@ export function AdminDashboardClient({
     const paidOrders = orders.filter((o) => o.payment_status === 'paid');
     const paidOrderIds = new Set(paidOrders.map((o) => o.id));
 
-    // Manual/walk-in paid invoices (not linked to an online order already counted)
     const manualPaidInvoices = invoices.filter(
       (inv) =>
         inv.payment_status === 'paid' &&
@@ -104,6 +136,25 @@ export function AdminDashboardClient({
     const avgOrderValue =
       totalTransactions > 0 ? Math.round(totalRevenue / totalTransactions) : 0;
 
+    const totalStockUnits = products.reduce((s, p) => s + p.stock, 0);
+    const inventoryValuationInr = products.reduce(
+      (s, p) => s + p.price_inr * p.stock,
+      0
+    );
+
+    const categoryBreakdown = categories.map((cat) => {
+      const catProds = products.filter((p) => p.category_id === cat.id);
+      const units = catProds.reduce((s, p) => s + p.stock, 0);
+      const valueInr = catProds.reduce((s, p) => s + p.price_inr * p.stock, 0);
+      return {
+        id: cat.id,
+        name: cat.name,
+        productCount: catProds.length,
+        units,
+        valueInr,
+      };
+    });
+
     return {
       totalRevenue,
       monthRevenue: monthOrdersRev + monthManualRev,
@@ -111,14 +162,18 @@ export function AdminDashboardClient({
       pendingOrdersCount: orders.filter((o) => o.payment_status === 'pending').length,
       avgOrderValue,
       totalInvoices: invoices.length,
+      totalStockUnits,
+      inventoryValuationInr,
+      categoryBreakdown,
     };
-  }, [orders, invoices]);
+  }, [orders, invoices, products, categories]);
 
   const lowStockProducts = products.filter(
     (p) => p.stock <= p.low_stock_threshold
   );
 
   const filteredProducts = products.filter((p) => {
+    if (lowStockOnly && p.stock > p.low_stock_threshold) return false;
     if (!search.trim()) return true;
     const q = search.toLowerCase();
     return (
@@ -213,6 +268,20 @@ export function AdminDashboardClient({
       setStatusMsg('Product saved.');
     } else {
       setStatusMsg(data.error || 'Failed to save product.');
+    }
+  };
+
+  const adjustProductStock = async (product: Product, delta: number) => {
+    const nextStock = Math.max(0, product.stock + delta);
+    const res = await fetch(`/api/admin/products/${product.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stock: nextStock }),
+    });
+    if (res.ok) {
+      setProducts((prev) =>
+        prev.map((p) => (p.id === product.id ? { ...p, stock: nextStock } : p))
+      );
     }
   };
 
@@ -372,13 +441,13 @@ export function AdminDashboardClient({
       </div>
 
       {/* Revenue & Analytics Cards */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
           <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
             <span>Total Revenue</span>
             <IndianRupee className="h-4 w-4 text-orange-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-zinc-900 dark:text-white">
+          <p className="mt-2 text-xl font-extrabold text-zinc-900 sm:text-2xl dark:text-white">
             {formatPrice(analytics.totalRevenue, 'INR')}
           </p>
           <p className="mt-1 text-[11px] text-zinc-500">
@@ -391,11 +460,11 @@ export function AdminDashboardClient({
             <span>Paid Orders</span>
             <ShoppingBag className="h-4 w-4 text-orange-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-zinc-900 dark:text-white">
+          <p className="mt-2 text-xl font-extrabold text-zinc-900 sm:text-2xl dark:text-white">
             {analytics.paidOrdersCount}
           </p>
           <p className="mt-1 text-[11px] text-zinc-500">
-            Pending payment: {analytics.pendingOrdersCount}
+            Pending: {analytics.pendingOrdersCount}
           </p>
         </div>
 
@@ -404,24 +473,37 @@ export function AdminDashboardClient({
             <span>Avg Order Value</span>
             <TrendingUp className="h-4 w-4 text-orange-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-zinc-900 dark:text-white">
+          <p className="mt-2 text-xl font-extrabold text-zinc-900 sm:text-2xl dark:text-white">
             {formatPrice(analytics.avgOrderValue, 'INR')}
           </p>
           <p className="mt-1 text-[11px] text-zinc-500">
-            Across online &amp; store bills
+            Online + store bills
           </p>
         </div>
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
           <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
+            <span>Stock Value</span>
+            <Package className="h-4 w-4 text-orange-600" />
+          </div>
+          <p className="mt-2 text-xl font-extrabold text-zinc-900 sm:text-2xl dark:text-white">
+            {formatPrice(analytics.inventoryValuationInr, 'INR')}
+          </p>
+          <p className="mt-1 text-[11px] text-zinc-500">
+            {analytics.totalStockUnits} total units
+          </p>
+        </div>
+
+        <div className="col-span-2 rounded-2xl border border-zinc-200 bg-white p-4 lg:col-span-1 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
             <span>Invoices Issued</span>
             <FileText className="h-4 w-4 text-orange-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-zinc-900 dark:text-white">
+          <p className="mt-2 text-xl font-extrabold text-zinc-900 sm:text-2xl dark:text-white">
             {analytics.totalInvoices}
           </p>
           <p className="mt-1 text-[11px] text-zinc-500">
-            Auto-generated + manual
+            Auto + manual bills
           </p>
         </div>
       </div>
@@ -435,9 +517,21 @@ export function AdminDashboardClient({
       {/* Low Stock Alert Banner */}
       {lowStockProducts.length > 0 && (
         <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/60 dark:bg-amber-950/30">
-          <div className="flex items-center gap-2 text-sm font-bold text-amber-800 dark:text-amber-300">
-            <AlertTriangle className="h-4 w-4" />
-            Low-Stock Alerts ({lowStockProducts.length} items)
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-bold text-amber-800 dark:text-amber-300">
+              <AlertTriangle className="h-4 w-4" />
+              Low-Stock Alerts ({lowStockProducts.length} items)
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('products');
+                setLowStockOnly((v) => !v);
+              }}
+              className="text-xs font-semibold text-amber-900 underline dark:text-amber-200"
+            >
+              {lowStockOnly ? 'Show All Products' : 'Filter Low Stock'}
+            </button>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {lowStockProducts.slice(0, 8).map((p) => (
@@ -454,7 +548,7 @@ export function AdminDashboardClient({
 
       {/* Tabs */}
       <div className="mt-6 flex gap-2 overflow-x-auto border-b border-zinc-200 dark:border-zinc-800">
-        {(['products', 'categories', 'orders', 'invoices'] as const).map((t) => (
+        {(['products', 'categories', 'orders', 'invoices', 'analytics'] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -465,15 +559,20 @@ export function AdminDashboardClient({
                 : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400'
             }`}
           >
-            {t} (
-            {t === 'products'
-              ? products.length
-              : t === 'categories'
-                ? categories.length
-                : t === 'orders'
-                  ? orders.length
-                  : invoices.length}
-            )
+            {t}
+            {t !== 'analytics' && (
+              <>
+                {' ('}
+                {t === 'products'
+                  ? products.length
+                  : t === 'categories'
+                    ? categories.length
+                    : t === 'orders'
+                      ? orders.length
+                      : invoices.length}
+                {')'}
+              </>
+            )}
           </button>
         ))}
       </div>
@@ -482,33 +581,67 @@ export function AdminDashboardClient({
       {tab === 'products' && (
         <div className="mt-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-            />
-            <button
-              type="button"
-              onClick={() =>
-                setEditingProduct({
-                  name: '',
-                  sku: '',
-                  brand: '',
-                  category_id: categories[0]?.id || '',
-                  description: '',
-                  price_inr: 0,
-                  stock: 10,
-                  low_stock_threshold: 5,
-                  is_active: true,
-                  is_featured: false,
-                })
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-orange-700"
-            >
-              <Plus className="h-4 w-4" />
-              Add Product
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search products"
+                className="w-full max-w-xs rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              />
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                <input
+                  type="checkbox"
+                  checked={lowStockOnly}
+                  onChange={(e) => setLowStockOnly(e.target.checked)}
+                />
+                Low stock only
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCsv(
+                    'vertex-products.csv',
+                    products.map((p) => ({
+                      SKU: p.sku,
+                      Name: p.name,
+                      Brand: p.brand || '',
+                      Price_INR: p.price_inr,
+                      Stock: p.stock,
+                      Active: p.is_active,
+                    }))
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setEditingProduct({
+                    name: '',
+                    sku: '',
+                    brand: '',
+                    category_id: categories[0]?.id || '',
+                    description: '',
+                    price_inr: 0,
+                    stock: 10,
+                    low_stock_threshold: 5,
+                    is_active: true,
+                    is_featured: false,
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-orange-700"
+              >
+                <Plus className="h-4 w-4" />
+                Add Product
+              </button>
+            </div>
           </div>
 
           <div className="mt-4 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
@@ -532,15 +665,33 @@ export function AdminDashboardClient({
                     <td className="px-4 py-3 font-mono text-zinc-500">{p.sku}</td>
                     <td className="px-4 py-3 font-semibold">{formatPrice(p.price_inr, 'INR')}</td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-2 py-0.5 font-semibold ${
-                          p.stock <= p.low_stock_threshold
-                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                        }`}
-                      >
-                        {p.stock}
-                      </span>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => adjustProductStock(p, -1)}
+                          className="rounded border border-zinc-200 p-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                          title="Decrease stock"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span
+                          className={`min-w-8 rounded-full px-2 py-0.5 text-center font-semibold ${
+                            p.stock <= p.low_stock_threshold
+                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                              : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                          }`}
+                        >
+                          {p.stock}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => adjustProductStock(p, 1)}
+                          className="rounded border border-zinc-200 p-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                          title="Increase stock"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       {p.is_active ? 'Visible' : 'Hidden'}
@@ -590,12 +741,14 @@ export function AdminDashboardClient({
               type="text"
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
+              aria-label="Category name"
               className="rounded-xl border border-zinc-200 px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             />
             <input
               type="text"
               value={newCatSlug}
               onChange={(e) => setNewCatSlug(e.target.value)}
+              aria-label="Category slug"
               className="rounded-xl border border-zinc-200 px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             />
             <button
@@ -622,66 +775,128 @@ export function AdminDashboardClient({
 
       {/* Orders Tab */}
       {tab === 'orders' && (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Order #</th>
-                <th className="px-4 py-3 font-semibold">Customer</th>
-                <th className="px-4 py-3 font-semibold">Total</th>
-                <th className="px-4 py-3 font-semibold">Payment</th>
-                <th className="px-4 py-3 font-semibold">Fulfillment</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {orders.map((o) => (
-                <tr key={o.id}>
-                  <td className="px-4 py-3 font-mono font-bold">{o.order_number}</td>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold">{o.customer_name}</p>
-                    <p className="text-zinc-500">{o.customer_phone}</p>
-                  </td>
-                  <td className="px-4 py-3 font-semibold">{formatPrice(o.total_inr, 'INR')}</td>
-                  <td className="px-4 py-3 capitalize">{o.payment_status}</td>
-                  <td className="px-4 py-3">
-                    <select
-                      value={o.order_status}
-                      onChange={(e) =>
-                        updateOrderStatus(o.id, e.target.value as OrderStatus)
-                      }
-                      className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
-                    >
-                      {(['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'] as const).map(
-                        (s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        )
-                      )}
-                    </select>
-                  </td>
+        <div className="mt-6">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() =>
+                downloadCsv(
+                  'vertex-orders.csv',
+                  orders.map((o) => ({
+                    Order_Number: o.order_number,
+                    Customer: o.customer_name,
+                    Phone: o.customer_phone,
+                    Email: o.customer_email,
+                    Total_INR: o.total_inr,
+                    Payment_Status: o.payment_status,
+                    Order_Status: o.order_status,
+                    Date: o.created_at,
+                  }))
+                )
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export Orders CSV
+            </button>
+          </div>
+
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Order #</th>
+                  <th className="px-4 py-3 font-semibold">Customer</th>
+                  <th className="px-4 py-3 font-semibold">Total</th>
+                  <th className="px-4 py-3 font-semibold">Payment</th>
+                  <th className="px-4 py-3 font-semibold">Fulfillment</th>
+                  <th className="px-4 py-3 text-right font-semibold">Details</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                {orders.map((o) => (
+                  <tr key={o.id}>
+                    <td className="px-4 py-3 font-mono font-bold">{o.order_number}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-semibold">{o.customer_name}</p>
+                      <p className="text-zinc-500">{o.customer_phone}</p>
+                    </td>
+                    <td className="px-4 py-3 font-semibold">{formatPrice(o.total_inr, 'INR')}</td>
+                    <td className="px-4 py-3 capitalize">{o.payment_status}</td>
+                    <td className="px-4 py-3">
+                      <select
+                        value={o.order_status}
+                        onChange={(e) =>
+                          updateOrderStatus(o.id, e.target.value as OrderStatus)
+                        }
+                        className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+                      >
+                        {(['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'] as const).map(
+                          (s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          )
+                        )}
+                      </select>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrder(o)}
+                        className="rounded-lg border border-zinc-200 px-2.5 py-1 text-[11px] font-semibold hover:border-orange-600 hover:text-orange-600 dark:border-zinc-700"
+                      >
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* Invoices Tab */}
       {tab === 'invoices' && (
         <div className="mt-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Includes auto-generated invoices for online Razorpay orders and manual store invoices.
+              Includes auto-generated invoices for online Razorpay orders and manual Vertex Technologies store invoices.
             </p>
-            <button
-              type="button"
-              onClick={() => setInvoiceModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-orange-700"
-            >
-              <Plus className="h-4 w-4" />
-              Create Invoice
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCsv(
+                    'vertex-invoices.csv',
+                    invoices.map((i) => ({
+                      Invoice_Number: i.invoice_number,
+                      Customer: i.customer_name,
+                      Phone: i.customer_phone || '',
+                      Subtotal_INR: i.subtotal_inr,
+                      Tax_INR: i.tax_inr,
+                      Total_INR: i.total_inr,
+                      Method: i.payment_method,
+                      Status: i.payment_status,
+                      Issued_At: i.issued_at,
+                    }))
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => setInvoiceModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-orange-700"
+              >
+                <Plus className="h-4 w-4" />
+                Create Invoice
+              </button>
+            </div>
           </div>
 
           <div className="mt-4 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
@@ -749,6 +964,78 @@ export function AdminDashboardClient({
         </div>
       )}
 
+      {/* Analytics Tab */}
+      {tab === 'analytics' && (
+        <div className="mt-6 space-y-6">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/50">
+            <h2 className="text-base font-bold text-zinc-900 dark:text-white">
+              Inventory Breakdown by Department
+            </h2>
+            <div className="mt-4 space-y-4">
+              {analytics.categoryBreakdown.map((c) => {
+                const pct =
+                  analytics.inventoryValuationInr > 0
+                    ? Math.round((c.valueInr / analytics.inventoryValuationInr) * 100)
+                    : 0;
+                return (
+                  <div key={c.id}>
+                    <div className="flex justify-between text-xs font-semibold">
+                      <span>
+                        {c.name} ({c.productCount} SKUs • {c.units} units)
+                      </span>
+                      <span>
+                        {formatPrice(c.valueInr, 'INR')} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                      <div
+                        className="h-full rounded-full bg-orange-600"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Order Detail Modal */}
+      {selectedOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-[#09090b]">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold">Order {selectedOrder.order_number}</h2>
+              <button
+                type="button"
+                onClick={() => setSelectedOrder(null)}
+                className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-2 text-xs">
+              <p><strong>Customer:</strong> {selectedOrder.customer_name}</p>
+              <p><strong>Phone:</strong> {selectedOrder.customer_phone}</p>
+              <p><strong>Email:</strong> {selectedOrder.customer_email}</p>
+              <p>
+                <strong>Address:</strong> {selectedOrder.shipping_address}, {selectedOrder.city},{' '}
+                {selectedOrder.state} - {selectedOrder.pincode}
+              </p>
+              <p><strong>Total:</strong> {formatPrice(selectedOrder.total_inr, 'INR')}</p>
+              <p><strong>Payment Status:</strong> {selectedOrder.payment_status}</p>
+              {selectedOrder.razorpay_order_id && (
+                <p className="font-mono"><strong>Razorpay Order:</strong> {selectedOrder.razorpay_order_id}</p>
+              )}
+              {selectedOrder.razorpay_payment_id && (
+                <p className="font-mono"><strong>Razorpay Payment:</strong> {selectedOrder.razorpay_payment_id}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Create Invoice Modal */}
       {invoiceModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4">
@@ -757,7 +1044,7 @@ export function AdminDashboardClient({
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-[#09090b]"
           >
             <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
-              Create Tax Invoice
+              Create Tax Invoice (Vertex Technologies)
             </h2>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -863,7 +1150,7 @@ export function AdminDashboardClient({
                         );
                       }}
                     >
-                      <option value="">Pick product or type below...</option>
+                      <option value="">Select product...</option>
                       {products.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name} (₹{p.price_inr})
@@ -873,7 +1160,7 @@ export function AdminDashboardClient({
                     <input
                       required
                       type="text"
-                      placeholder="Item name"
+                      aria-label="Item name"
                       value={item.name}
                       onChange={(e) =>
                         setInvItems((prev) =>
@@ -886,6 +1173,7 @@ export function AdminDashboardClient({
                       required
                       type="number"
                       min={1}
+                      aria-label="Quantity"
                       value={item.quantity}
                       onChange={(e) => {
                         const q = Math.max(1, Number(e.target.value));
@@ -901,7 +1189,7 @@ export function AdminDashboardClient({
                       required
                       type="number"
                       min={0}
-                      placeholder="₹ Rate"
+                      aria-label="Unit price"
                       value={item.unit_price_inr}
                       onChange={(e) => {
                         const rate = Math.max(0, Number(e.target.value));
