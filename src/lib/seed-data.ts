@@ -1,0 +1,177 @@
+import { Category, Product } from './types';
+
+export const SEED_CATEGORIES: Category[] = [
+  {
+    id: 'cat-project-boards',
+    name: 'Project Boards',
+    slug: 'project-boards',
+    description: 'Microcontrollers, Wi-Fi/BLE dev boards, and single-board computers.',
+    sort_order: 1,
+    is_active: true,
+  },
+  {
+    id: 'cat-sensors-modules',
+    name: 'Sensors & Modules',
+    slug: 'sensors-and-modules',
+    description: 'Ultrasonic, environmental, wireless, relay, motor drivers, and project kits.',
+    sort_order: 2,
+    is_active: true,
+  },
+  {
+    id: 'cat-components',
+    name: 'Components',
+    slug: 'components',
+    description: 'ICs, resistors, capacitors, LEDs, MOSFETs, breadboards, and jumper wires.',
+    sort_order: 3,
+    is_active: true,
+  },
+  {
+    id: 'cat-tools',
+    name: 'Tools',
+    slug: 'tools',
+    description: 'Soldering irons, multimeters, precision screwdrivers, crimpers, and LAN testers.',
+    sort_order: 4,
+    is_active: true,
+  },
+  {
+    id: 'cat-computer',
+    name: 'Computer',
+    slug: 'computer',
+    description: 'Keyboards, mice, RAM, SSDs, HDDs, motherboards, GPUs, monitors, and SMPS.',
+    sort_order: 5,
+    is_active: true,
+  },
+  {
+    id: 'cat-accessories',
+    name: 'Accessories',
+    slug: 'accessories',
+    description: 'Cables, chargers, pen drives, routers, USB hubs, power banks, and mini UPS.',
+    sort_order: 6,
+    is_active: true,
+  },
+];
+
+const CAT_MAP = Object.fromEntries(SEED_CATEGORIES.map((c) => [c.slug, c]));
+
+function p(
+  id: string,
+  slug: string,
+  name: string,
+  sku: string,
+  brand: string,
+  categorySlug: string,
+  priceInr: number,
+  stock: number,
+  description: string,
+  isFeatured = false,
+  compareAtPriceInr: number | null = null,
+  specs: Record<string, string> | null = null
+): Product {
+  const cat = CAT_MAP[categorySlug];
+  return {
+    id,
+    name,
+    slug,
+    sku,
+    brand,
+    category_id: cat.id,
+    category_slug: cat.slug,
+    category_name: cat.name,
+    description,
+    specs,
+    price_inr: priceInr,
+    compare_at_price_inr: compareAtPriceInr,
+    stock,
+    low_stock_threshold: 5,
+    image_url: null,
+    is_active: true,
+    is_featured: isFeatured,
+  };
+}
+
+export const SEED_PRODUCTS: Product[] = [
+  // 1. Project Boards
+  p('prod-arduino-uno', 'arduino-uno-r3-smd', 'Arduino Uno R3 Development Board (CH340/ATmega328P)', 'VT-PB-001', 'Arduino Compatible', 'project-boards', 449, 25, 'Standard ATmega328P microcontroller board with 14 digital I/O pins, 6 analog inputs, and USB-B cable included.', true, 549, { MCU: 'ATmega328P', Voltage: '5V', Clock: '16 MHz' }),
+  p('prod-esp32', 'esp32-devkit-v1-wifi-ble', 'ESP32 DevKit V1 Dual-Core Wi-Fi + Bluetooth Board', 'VT-PB-002', 'Espressif', 'project-boards', 429, 34, '30-pin ESP-WROOM-32 development board with dual-core Xtensa LX6 CPU, built-in Wi-Fi, and BLE.', true, 520, { Chip: 'ESP-WROOM-32', Logic: '3.3V', Flash: '4MB' }),
+  p('prod-esp32-cam', 'esp32-cam-ov2640-module', 'ESP32-CAM Wi-Fi + Bluetooth Module with OV2640 Camera', 'VT-PB-003', 'Espressif', 'project-boards', 650, 18, 'Compact camera development board with 2MP OV2640 sensor and microSD card slot for IoT vision projects.', false, 750, { Camera: 'OV2640 2MP', Storage: 'microSD' }),
+  p('prod-nodemcu', 'nodemcu-esp8266-cp2102', 'NodeMCU ESP8266 Wi-Fi Development Board (CP2102)', 'VT-PB-004', 'Espressif', 'project-boards', 320, 40, 'Breadboard-friendly ESP-12E Wi-Fi board with reliable CP2102 USB-to-serial bridge.', false, null, { Chip: 'ESP8266', USB: 'CP2102' }),
+  p('prod-stm32', 'stm32f103c8t6-blue-pill', 'STM32F103C8T6 ARM Cortex-M3 Blue Pill Board', 'VT-PB-005', 'STMicroelectronics', 'project-boards', 290, 15, '72 MHz 32-bit ARM Cortex-M3 development board with 64KB Flash and 20KB SRAM.', false, null, { Core: 'ARM Cortex-M3', Clock: '72 MHz' }),
+  p('prod-raspberry-pi', 'raspberry-pi-4-model-b-4gb', 'Raspberry Pi 4 Model B (4GB RAM)', 'VT-PB-006', 'Raspberry Pi', 'project-boards', 9499, 6, 'Quad-core 64-bit Cortex-A72 single-board computer with dual micro-HDMI, Gigabit Ethernet, and USB 3.0.', true, 10499, { RAM: '4GB LPDDR4', WiFi: 'Dual-Band 802.11ac' }),
+
+  // 2. Sensors & Modules
+  p('prod-ultrasonic', 'hc-sr04-ultrasonic-sensor', 'HC-SR04 Ultrasonic Distance Sensor Module', 'VT-SM-001', 'Generic', 'sensors-and-modules', 95, 50, 'Non-contact distance measurement module with 2cm to 400cm range and 3mm accuracy.', false, null, { Range: '2–400 cm', Voltage: '5V DC' }),
+  p('prod-ir', 'ir-obstacle-avoidance-sensor', 'IR Infrared Obstacle Avoidance Sensor Module', 'VT-SM-002', 'Generic', 'sensors-and-modules', 65, 60, '3-pin IR proximity sensor with adjustable potentiometer for robotics and line followers.', false),
+  p('prod-pir', 'hc-sr501-pir-motion-sensor', 'HC-SR501 PIR Pyroelectric Motion Sensor', 'VT-SM-003', 'Generic', 'sensors-and-modules', 110, 30, 'Passive infrared motion detector with adjustable sensitivity and delay time.', false),
+  p('prod-dht11', 'dht11-temperature-humidity-sensor', 'DHT11 Digital Temperature & Humidity Sensor Module', 'VT-SM-004', 'Generic', 'sensors-and-modules', 115, 45, 'Calibrated digital signal output sensor for basic weather and home automation projects.', false),
+  p('prod-soil', 'soil-moisture-sensor-module', 'Soil Moisture Sensor Module with Probe', 'VT-SM-005', 'Generic', 'sensors-and-modules', 90, 35, 'Analog and digital output soil hygrometer module for smart irrigation systems.', false),
+  p('prod-gas', 'mq2-gas-smoke-sensor', 'MQ-2 LPG, Smoke & Combustible Gas Sensor Module', 'VT-SM-006', 'Generic', 'sensors-and-modules', 140, 22, 'High-sensitivity gas leak detection module with analog and TTL digital output.', false),
+  p('prod-bluetooth', 'hc-05-bluetooth-serial-module', 'HC-05 Wireless Bluetooth RF Transceiver Module', 'VT-SM-007', 'Generic', 'sensors-and-modules', 340, 19, 'Master/slave SPP serial Bluetooth module for wireless Arduino and microcontroller control.', false),
+  p('prod-gsm', 'sim800l-gsm-gprs-module', 'SIM800L Quad-Band GSM/GPRS Module with Antenna', 'VT-SM-008', 'SIMCom', 'sensors-and-modules', 480, 12, 'Compact cellular module supporting SMS, voice, and GPRS data over 2G networks.', false),
+  p('prod-gps', 'neo-6m-gps-module', 'NEO-6M GPS Module with Ceramic Antenna', 'VT-SM-009', 'u-blox', 'sensors-and-modules', 550, 10, 'High-sensitivity UART GPS receiver with EEPROM and backup battery.', false),
+  p('prod-rfid', 'rc522-rfid-reader-kit', 'MFRC522 13.56MHz RFID Reader/Writer Kit (Card + Keyfob)', 'VT-SM-010', 'NXP Compatible', 'sensors-and-modules', 185, 28, 'SPI RFID reader module supplied with one S50 blank card and one keyfob.', false),
+  p('prod-relay', '5v-2-channel-relay-module', '5V 2-Channel Optocoupler Relay Module (10A)', 'VT-SM-011', 'Generic', 'sensors-and-modules', 145, 42, '2-channel relay board capable of switching AC/DC loads up to 250V AC / 10A.', false),
+  p('prod-servo', 'sg90-micro-servo-motor', 'SG90 9g Micro Servo Motor (180 Degree)', 'VT-SM-012', 'TowerPro Compatible', 'sensors-and-modules', 120, 55, 'Lightweight 9g micro servo for robotic arms, pan-tilt mounts, and RC models.', false),
+  p('prod-motors', 'bo-gear-motor-300rpm', 'Dual-Shaft BO Gear Motor 300RPM with Wheel', 'VT-SM-013', 'Generic', 'sensors-and-modules', 130, 48, 'High-torque plastic geared DC motor paired with a 65mm rubber-grip robot wheel.', false),
+  p('prod-motor-driver', 'l298n-dual-h-bridge-driver', 'L298N Dual H-Bridge DC & Stepper Motor Driver', 'VT-SM-014', 'STMicro Compatible', 'sensors-and-modules', 195, 32, 'Drives two DC motors or one bipolar stepper motor up to 2A per channel.', false),
+  p('prod-displays', 'oled-096-i2c-display', '0.96" I2C OLED Graphic Display Module (128x64)', 'VT-SM-015', 'Generic', 'sensors-and-modules', 240, 26, 'Crisp 128x64 SSD1306 OLED screen requiring only SDA and SCL pins.', true),
+  p('prod-project-kits', 'arduino-starter-robotics-kit', 'Complete Arduino Uno & Sensor Starter Project Kit', 'VT-SM-016', 'Vertex Kits', 'sensors-and-modules', 1899, 8, 'All-in-one kit with Uno R3, breadboard, jumper wires, ultrasonic, DHT11, servo, LEDs, and resistor pack.', true, 2199),
+
+  // 3. Components
+  p('prod-ics', 'ne555-lm358-ic-combo', 'NE555 Timer & LM358 Op-Amp IC Pack (10 Pcs)', 'VT-CP-001', 'TI / Generic', 'components', 120, 40, 'Essential DIP-8 integrated circuits: 5x NE555 timers and 5x LM358 dual op-amps.', false),
+  p('prod-resistors', 'resistor-assortment-kit-600', '1/4W Carbon Film Resistor Assortment Kit (600 Pcs)', 'VT-CP-002', 'Generic', 'components', 199, 30, '30 common values from 10Ω to 1MΩ (20 pieces each) neatly organized for prototyping.', false),
+  p('prod-capacitors', 'capacitor-assortment-kit', 'Electrolytic & Ceramic Capacitor Assortment Box', 'VT-CP-003', 'Generic', 'components', 249, 25, 'Mixed pack of popular electrolytic (1uF–1000uF) and ceramic disc capacitors.', false),
+  p('prod-leds', '5mm-led-assortment-100', '5mm Diffused LED Assortment Pack (100 Pcs, 5 Colors)', 'VT-CP-004', 'Generic', 'components', 95, 65, '20 each of Red, Green, Blue, Yellow, and White 5mm standard through-hole LEDs.', false),
+  p('prod-transistors', 'bc547-2n2222-transistor-pack', 'BC547 & 2N2222 NPN Transistor Pack (20 Pcs)', 'VT-CP-005', 'Generic', 'components', 85, 50, 'General-purpose NPN switching and amplification transistors in TO-92 package.', false),
+  p('prod-mosfets', 'irfz44n-power-mosfet-pack', 'IRFZ44N N-Channel Power MOSFET Pack (5 Pcs)', 'VT-CP-006', 'Infineon Compatible', 'components', 135, 35, '55V 49A TO-220 power MOSFETs ideal for motor control, DC-DC converters, and high-load switching.', false),
+  p('prod-diodes', '1n4007-rectifier-diode-50', '1N4007 1A 1000V Rectifier Diode Pack (50 Pcs)', 'VT-CP-007', 'Generic', 'components', 60, 80, 'Standard DO-41 axial rectifier diodes for power supplies and flyback protection.', false),
+  p('prod-regulators', 'lm7805-ams1117-regulator-pack', 'LM7805 (5V) & AMS1117 (3.3V) Voltage Regulator Pack', 'VT-CP-008', 'Generic', 'components', 130, 38, 'Includes 5x LM7805 TO-220 linear regulators and 5x AMS1117-3.3V SOT-223 regulators.', false),
+  p('prod-switches', 'tactile-rocker-switch-kit', 'Tactile Push Button & Mini Rocker Switch Assortment', 'VT-CP-009', 'Generic', 'components', 110, 44, '6x6mm momentary tactile switches with caps and SPST panel-mount rocker switches.', false),
+  p('prod-fuses', 'glass-fuse-assortment-kit', '5x20mm Fast-Blow Glass Fuse Assortment (50 Pcs)', 'VT-CP-010', 'Generic', 'components', 140, 28, 'Assorted 0.5A to 10A 250V glass cartridge fuses in a storage case.', false),
+  p('prod-pcbs', 'double-sided-perfboard-5x7', '5x7cm Double-Sided Prototype Perfboard Pack (5 Pcs)', 'VT-CP-011', 'Generic', 'components', 165, 36, 'FR-4 fiberglass universal solderable prototype boards with pre-tinned 2.54mm holes.', false),
+  p('prod-headers', 'pin-header-strip-pack', '2.54mm Male & Female Pin Header Strip Pack (10 Pcs)', 'VT-CP-012', 'Generic', 'components', 95, 55, 'Breakaway 40-pin male and female header strips for Arduino shields and custom PCBs.', false),
+  p('prod-breadboards', 'mb102-830-point-breadboard', 'MB-102 830-Point Solderless Breadboard', 'VT-CP-013', 'Generic', 'components', 125, 45, 'Full-size 830 tie-point breadboard with dual power rails and self-adhesive backing.', false),
+  p('prod-jumpers', 'dupont-jumper-wire-set-120', 'Dupont Jumper Wire Set 120 Pcs (M-M, M-F, F-F)', 'VT-CP-014', 'Generic', 'components', 150, 60, '20cm flexible ribbon jumper cables: 40x Male-Male, 40x Male-Female, 40x Female-Female.', false),
+
+  // 4. Tools
+  p('prod-soldering-iron', '60w-adjustable-soldering-iron', '60W Temperature Adjustable Soldering Iron Kit', 'VT-TL-001', 'Soldron / Generic', 'tools', 450, 20, '200°C–450°C adjustable soldering iron with 5 replaceable tips and basic stand.', true, 549),
+  p('prod-solder-wire', 'rosin-core-solder-wire-100g', '60/40 Rosin Core Soldering Wire (100g, 0.8mm)', 'VT-TL-002', 'Generic', 'tools', 220, 35, 'Clean-flowing tin-lead rosin core solder wire for electronics PCB assembly.', false),
+  p('prod-flux', 'rosin-soldering-flux-paste', 'No-Clean Rosin Soldering Flux Paste (50g)', 'VT-TL-003', 'Generic', 'tools', 95, 40, 'Improves solder wetting and prevents cold joints on SMD and through-hole pads.', false),
+  p('prod-multimeter', 'digital-multimeter-dt830d', 'Digital Multimeter with Continuity Buzzer & Probes', 'VT-TL-004', 'Mastech / Generic', 'tools', 399, 24, 'Measures AC/DC voltage, DC current, resistance, diode test, and audible continuity.', true),
+  p('prod-glue-gun', '40w-hot-melt-glue-gun', '40W Hot Melt Glue Gun with 5 Glue Sticks', 'VT-TL-005', 'Generic', 'tools', 260, 18, 'Quick-heat trigger glue gun for mounting sensors, enclosures, and craft projects.', false),
+  p('prod-screwdrivers', '31-in-1-precision-screwdriver-set', '31-in-1 Magnetic Precision Screwdriver Bit Set', 'VT-TL-006', 'Generic', 'tools', 299, 22, 'Torx, Phillips, flathead, and pentalobe bits for laptops, phones, and electronics.', false),
+  p('prod-wire-stripper', 'automatic-wire-stripper-cutter', 'Heavy-Duty Wire Stripper & Cutter Plier', 'VT-TL-007', 'Taparia / Generic', 'tools', 320, 16, 'Ergonomic wire stripper for 10–24 AWG stranded and solid-core hookup wires.', false),
+  p('prod-cutter', 'precision-flush-side-cutter', 'Precision Flush Side Cutter Plier (170mm)', 'VT-TL-008', 'Plato / Generic', 'tools', 145, 32, 'Spring-loaded diagonal flush cutter for trimming component leads cleanly.', false),
+  p('prod-tweezers', 'esd-anti-static-tweezers-set', 'ESD-Safe Anti-Static Stainless Tweezers (Set of 2)', 'VT-TL-009', 'Generic', 'tools', 160, 26, 'Straight and curved fine-tip ESD-safe tweezers for SMD placement and jumper routing.', false),
+  p('prod-desoldering', 'aluminum-desoldering-pump', 'Aluminum Body Desoldering Vacuum Pump', 'VT-TL-010', 'Generic', 'tools', 155, 25, 'High-suction spring-loaded solder sucker with heat-resistant PTFE tip.', false),
+  p('prod-crimping', 'rj45-rj11-crimping-tool', 'RJ45 / RJ11 Modular Network Crimping Tool', 'VT-TL-011', 'Generic', 'tools', 490, 12, 'All-in-one Cat5e/Cat6 Ethernet cable crimper, stripper, and cutter.', false),
+  p('prod-lan-tester', 'rj45-rj11-lan-cable-tester', 'RJ45 / RJ11 Network LAN Cable Tester', 'VT-TL-012', 'Generic', 'tools', 380, 14, 'Tests Cat5/Cat6 patch cords for continuity, shorts, and pin-by-pin wiring faults.', false),
+
+  // 5. Computer
+  p('prod-keyboard', 'logitech-k120-wired-keyboard', 'Logitech K120 Wired USB Full-Size Keyboard', 'VT-PC-001', 'Logitech', 'computer', 695, 16, 'Spill-resistant full-size USB keyboard with quiet low-profile keys and durable tilt legs.', true, 795),
+  p('prod-mouse', 'logitech-b100-optical-mouse', 'Logitech B100 Wired USB Optical Mouse (800 DPI)', 'VT-PC-002', 'Logitech', 'computer', 349, 28, 'Comfortable ambidextrous wired optical mouse with smooth tracking and plug-and-play USB.', false),
+  p('prod-ram', 'crucial-8gb-ddr4-3200-ram', 'Crucial 8GB DDR4 3200MHz UDIMM Desktop RAM', 'VT-PC-003', 'Crucial', 'computer', 1999, 14, 'Single 8GB DDR4-3200 CL22 module for fast multitasking and smooth desktop upgrades.', true, 2399),
+  p('prod-ssd', 'kingston-a400-480gb-sata-ssd', 'Kingston A400 480GB 2.5" SATA III Internal SSD', 'VT-PC-004', 'Kingston', 'computer', 3699, 12, 'Up to 500MB/s read speed; dramatically speeds up OS boot and application loading.', true, 4299),
+  p('prod-hdd', 'seagate-barracuda-1tb-hdd', 'Seagate BarraCuda 1TB 3.5" 7200RPM Internal HDD', 'VT-PC-005', 'Seagate', 'computer', 4899, 8, 'Reliable 1TB SATA 6Gb/s desktop hard drive with 64MB cache for bulk storage.', false),
+  p('prod-motherboard', 'gigabyte-h610m-lga1700-motherboard', 'Gigabyte H610M H V2 DDR4 LGA1700 Motherboard', 'VT-PC-006', 'Gigabyte', 'computer', 6899, 4, 'Micro-ATX motherboard supporting 12th/13th/14th Gen Intel Core processors, M.2 NVMe, and GbE LAN.', false),
+  p('prod-gpu', 'zotac-gt730-4gb-graphics-card', 'Zotac GeForce GT 730 4GB DDR3 PCIe Graphics Card', 'VT-PC-007', 'Zotac', 'computer', 5499, 3, 'Entry-level multi-display graphics card with HDMI, DVI, and VGA outputs.', false),
+  p('prod-monitor', 'dell-215-fhd-ips-monitor', 'Dell SE2222H 21.5" Full HD (1080p) LED Monitor', 'VT-PC-008', 'Dell', 'computer', 6799, 5, 'Slim-bezel 21.5-inch 1920x1080 anti-glare monitor with HDMI and VGA connectivity.', false),
+  p('prod-smps', 'ant-esports-450w-smps', 'Ant Esports VS450L 450W ATX Power Supply (SMPS)', 'VT-PC-009', 'Ant Esports', 'computer', 1599, 10, '450W desktop PSU with 120mm silent fan, OVP/SCP protection, and 24-pin + PCIe connectors.', false),
+  p('prod-cabinet', 'zebronics-mid-tower-cabinet', 'Zebronics Mid-Tower ATX PC Cabinet with USB 3.0', 'VT-PC-010', 'Zebronics', 'computer', 1899, 6, 'Compact ATX/mATX desktop chassis with front mesh airflow and pre-installed rear fan.', false),
+  p('prod-cooling-fan', 'deepcool-120mm-case-fan', 'DeepCool XFAN 120mm Silent PC Case Cooling Fan', 'VT-PC-011', 'DeepCool', 'computer', 349, 20, 'High-airflow 120mm hydro-bearing cabinet fan with 3-pin + Molex power connector.', false),
+  p('prod-thermal-paste', 'arctic-mx4-thermal-paste-4g', 'Arctic MX-4 High-Performance Thermal Paste (4g)', 'VT-PC-012', 'Arctic', 'computer', 599, 18, 'Non-conductive carbon-microparticle thermal compound for CPUs, GPUs, and laptops.', false),
+
+  // 6. Accessories
+  p('prod-cables', 'braided-usb-c-fast-cable-1m', 'Braided USB-A to USB-C 3A Fast Charging & Data Cable (1m)', 'VT-AC-001', 'Ambrane', 'accessories', 199, 45, 'Tangle-free nylon braided cable supporting fast charging and 480Mbps data sync.', false),
+  p('prod-chargers', 'ambrane-20w-pd-usb-c-charger', 'Ambrane RAAP 20W USB-C PD Fast Wall Charger', 'VT-AC-002', 'Ambrane', 'accessories', 549, 22, 'BIS-certified 20W Power Delivery compact adapter with multi-layer surge protection.', false),
+  p('prod-pendrives', 'sandisk-ultra-64gb-usb3-pendrive', 'SanDisk Ultra 64GB USB 3.0 Flash Pen Drive', 'VT-AC-003', 'SanDisk', 'accessories', 499, 30, 'Up to 130MB/s read speeds with SanDisk SecureAccess password protection.', true),
+  p('prod-memory-cards', 'sandisk-ultra-64gb-microsd', 'SanDisk Ultra 64GB microSDXC UHS-I Memory Card', 'VT-AC-004', 'SanDisk', 'accessories', 849, 25, 'Class 10 A1 rated card ideal for Raspberry Pi OS, ESP32-CAM, and smartphones.', false),
+  p('prod-earphones', 'zebronics-wired-in-ear-earphones', 'Zebronics Zeb-Bro Wired In-Ear Earphones with Mic', 'VT-AC-005', 'Zebronics', 'accessories', 249, 28, '10mm dynamic drivers with inline microphone and 3.5mm gold-plated jack.', false),
+  p('prod-speakers', 'logitech-z120-usb-speakers', 'Logitech Z120 Compact USB Stereo Speakers', 'VT-AC-006', 'Logitech', 'accessories', 1249, 9, 'USB-powered 2.0 desktop speakers with 3.5mm audio input and integrated cable management.', false),
+  p('prod-webcam', 'logitech-c270-hd-webcam', 'Logitech C270 HD 720p Webcam with Built-in Mic', 'VT-AC-007', 'Logitech', 'accessories', 1895, 7, 'Widescreen HD 720p video calling with automatic light correction and noise-reducing mic.', false),
+  p('prod-router', 'tp-link-tl-wr841n-wifi-router', 'TP-Link TL-WR841N 300Mbps Wireless N Router', 'VT-AC-008', 'TP-Link', 'accessories', 1199, 11, 'Dual 5dBi high-gain antennas, 4 LAN ports, and guest network support.', true),
+  p('prod-usb-hub', 'tp-link-uh400-4port-usb3-hub', 'TP-Link UH400 4-Port Ultra-Slim USB 3.0 Hub', 'VT-AC-009', 'TP-Link', 'accessories', 899, 14, 'Expands a single USB port into 4 SuperSpeed 5Gbps USB 3.0 ports with foldable cord.', false),
+  p('prod-laptop-stand', 'aluminum-foldable-laptop-stand', 'Adjustable Aluminum Alloy Foldable Laptop Stand', 'VT-AC-010', 'Generic', 'accessories', 699, 15, '6-level ergonomic height adjustment with anti-slip silicone pads for 11"–16" laptops.', false),
+  p('prod-cooling-pad', 'zebronics-dual-fan-cooling-pad', 'Zebronics NC3300 Dual-Fan Laptop Cooling Pad', 'VT-AC-011', 'Zebronics', 'accessories', 799, 10, 'Dual 120mm silent fans with retractable stand and dual USB pass-through ports.', false),
+  p('prod-power-bank', 'ambrane-10000mah-20w-power-bank', 'Ambrane Stylo 10000mAh 20W Fast Charging Power Bank', 'VT-AC-012', 'Ambrane', 'accessories', 999, 13, 'Dual USB-A + Type-C PD input/output in a compact lithium-polymer shell.', false),
+  p('prod-mini-ups', 'mini-ups-12v-wifi-router', 'Mini UPS 12V/9V Power Backup for Wi-Fi Router', 'VT-AC-013', 'Zebronics / Generic', 'accessories', 1299, 9, '8800mAh battery backup providing up to 4 hours of uninterrupted Wi-Fi during power cuts.', true),
+];

@@ -1,0 +1,30 @@
+export const STORE_INFO = {
+  name: 'Vertex Technologies',
+  legalName: 'Vertex Technologies',
+  tagline: 'Electronics, Robotics & Computer Parts',
+  address: 'Shop No. 4, Main Market, Sonwar, Srinagar 190001, Jammu & Kashmir, India',
+  shortAddress: 'Main Market, Sonwar, Srinagar 190001',
+  phone: '+91 94190 00000',
+  altPhone: '+91 194 246 0000',
+  email: 'support@vertextech.in',
+  grievanceEmail: 'grievance@vertextech.in',
+  hours: 'Mon – Sat: 10:00 AM – 7:30 PM IST (Closed Sunday)',
+  gstin: '01AABCV0000A1Z5 (Sample)',
+  freeShippingThresholdInr: 1999,
+  flatShippingInr: 99,
+} as const;
+
+export const COMING_SOON_BRANDS = [
+  'Logitech',
+  'HP',
+  'Dell',
+  'Lenovo',
+  'Kingston',
+  'Crucial',
+  'SanDisk',
+  'TP-Link',
+  'Zebronics',
+  'Ambrane',
+  'Arduino',
+  'Espressif',
+] as const;
