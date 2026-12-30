@@ -70,3 +70,32 @@ export interface OrderItem {
   unit_price_inr: number;
   total_price_inr: number;
 }
+
+export interface InvoiceItem {
+  name: string;
+  sku?: string;
+  quantity: number;
+  unit_price_inr: number;
+  total_price_inr: number;
+}
+
+export interface Invoice {
+  id: string;
+  invoice_number: string;
+  order_id: string | null;
+  customer_name: string;
+  customer_email: string | null;
+  customer_phone: string | null;
+  billing_address: string | null;
+  customer_gstin: string | null;
+  items: InvoiceItem[];
+  subtotal_inr: number;
+  discount_inr: number;
+  shipping_inr: number;
+  tax_inr: number;
+  total_inr: number;
+  payment_method: string;
+  payment_status: 'paid' | 'unpaid' | 'refunded';
+  notes: string | null;
+  issued_at: string;
+}

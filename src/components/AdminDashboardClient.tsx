@@ -1,19 +1,24 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   Database,
+  Edit3,
   Eye,
   EyeOff,
+  FileText,
+  IndianRupee,
   LogOut,
   Plus,
+  ShoppingBag,
   Trash2,
+  TrendingUp,
   Upload,
-  Edit3,
 } from 'lucide-react';
-import { Category, Order, OrderStatus, Product } from '@/lib/types';
+import { Category, Invoice, InvoiceItem, Order, OrderStatus, Product } from '@/lib/types';
 import { formatPrice } from '@/lib/currency';
 import { createClient } from '@/lib/supabase/client';
 
@@ -22,6 +27,7 @@ interface AdminDashboardClientProps {
   initialProducts: Product[];
   initialCategories: Category[];
   initialOrders: Order[];
+  initialInvoices: Invoice[];
 }
 
 export function AdminDashboardClient({
@@ -29,12 +35,14 @@ export function AdminDashboardClient({
   initialProducts,
   initialCategories,
   initialOrders,
+  initialInvoices,
 }: AdminDashboardClientProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<'products' | 'categories' | 'orders'>('products');
+  const [tab, setTab] = useState<'products' | 'categories' | 'orders' | 'invoices'>('products');
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [invoices, setInvoices] = useState<Invoice[]>(initialInvoices);
   const [search, setSearch] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [seeding, setSeeding] = useState(false);
@@ -47,6 +55,64 @@ export function AdminDashboardClient({
   // Category Form State
   const [newCatName, setNewCatName] = useState('');
   const [newCatSlug, setNewCatSlug] = useState('');
+
+  // Create Invoice Modal State
+  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
+  const [invCustomer, setInvCustomer] = useState({
+    customer_name: '',
+    customer_phone: '',
+    customer_email: '',
+    billing_address: '',
+    customer_gstin: '',
+    discount_inr: 0,
+    shipping_inr: 0,
+    payment_method: 'cash',
+    payment_status: 'paid' as 'paid' | 'unpaid',
+    notes: '',
+  });
+  const [invItems, setInvItems] = useState<InvoiceItem[]>([
+    { name: '', sku: '', quantity: 1, unit_price_inr: 0, total_price_inr: 0 },
+  ]);
+  const [savingInvoice, setSavingInvoice] = useState(false);
+
+  // Revenue & Analytics Calculations
+  const analytics = useMemo(() => {
+    const paidOrders = orders.filter((o) => o.payment_status === 'paid');
+    const paidOrderIds = new Set(paidOrders.map((o) => o.id));
+
+    // Manual/walk-in paid invoices (not linked to an online order already counted)
+    const manualPaidInvoices = invoices.filter(
+      (inv) =>
+        inv.payment_status === 'paid' &&
+        (!inv.order_id || !paidOrderIds.has(inv.order_id))
+    );
+
+    const onlineRevenue = paidOrders.reduce((s, o) => s + o.total_inr, 0);
+    const manualRevenue = manualPaidInvoices.reduce((s, i) => s + i.total_inr, 0);
+    const totalRevenue = onlineRevenue + manualRevenue;
+
+    const now = new Date();
+    const thisMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const monthOrdersRev = paidOrders
+      .filter((o) => o.created_at.startsWith(thisMonthPrefix))
+      .reduce((s, o) => s + o.total_inr, 0);
+    const monthManualRev = manualPaidInvoices
+      .filter((i) => i.issued_at.startsWith(thisMonthPrefix))
+      .reduce((s, i) => s + i.total_inr, 0);
+
+    const totalTransactions = paidOrders.length + manualPaidInvoices.length;
+    const avgOrderValue =
+      totalTransactions > 0 ? Math.round(totalRevenue / totalTransactions) : 0;
+
+    return {
+      totalRevenue,
+      monthRevenue: monthOrdersRev + monthManualRev,
+      paidOrdersCount: paidOrders.length,
+      pendingOrdersCount: orders.filter((o) => o.payment_status === 'pending').length,
+      avgOrderValue,
+      totalInvoices: invoices.length,
+    };
+  }, [orders, invoices]);
 
   const lowStockProducts = products.filter(
     (p) => p.stock <= p.low_stock_threshold
@@ -65,8 +131,7 @@ export function AdminDashboardClient({
   const handleLogout = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.push('/admin/login');
-    router.refresh();
+    window.location.assign('/admin/login');
   };
 
   const handleSeedDatabase = async () => {
@@ -208,15 +273,79 @@ export function AdminDashboardClient({
     }
   };
 
+  const handleCreateInvoice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const validItems = invItems.filter((i) => i.name.trim() && i.quantity > 0);
+    if (validItems.length === 0) {
+      setStatusMsg('Add at least one valid line item.');
+      return;
+    }
+
+    setSavingInvoice(true);
+    const res = await fetch('/api/admin/invoices', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...invCustomer,
+        items: validItems,
+      }),
+    });
+    const data = await res.json();
+    setSavingInvoice(false);
+
+    if (res.ok && data.invoice) {
+      setInvoices((prev) => [data.invoice, ...prev]);
+      setInvoiceModalOpen(false);
+      setInvCustomer({
+        customer_name: '',
+        customer_phone: '',
+        customer_email: '',
+        billing_address: '',
+        customer_gstin: '',
+        discount_inr: 0,
+        shipping_inr: 0,
+        payment_method: 'cash',
+        payment_status: 'paid',
+        notes: '',
+      });
+      setInvItems([{ name: '', sku: '', quantity: 1, unit_price_inr: 0, total_price_inr: 0 }]);
+      setStatusMsg(`Invoice ${data.invoice.invoice_number} created.`);
+    } else {
+      setStatusMsg(data.error || 'Failed to create invoice.');
+    }
+  };
+
+  const toggleInvoicePaid = async (inv: Invoice) => {
+    const nextStatus = inv.payment_status === 'paid' ? 'unpaid' : 'paid';
+    const res = await fetch(`/api/admin/invoices/${inv.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ payment_status: nextStatus }),
+    });
+    if (res.ok) {
+      setInvoices((prev) =>
+        prev.map((i) => (i.id === inv.id ? { ...i, payment_status: nextStatus } : i))
+      );
+    }
+  };
+
+  const deleteInvoice = async (id: string) => {
+    if (!confirm('Delete this invoice?')) return;
+    const res = await fetch(`/api/admin/invoices/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      setInvoices((prev) => prev.filter((i) => i.id !== id));
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-5 dark:border-zinc-800">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
             Admin Dashboard
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Signed in as {adminEmail}
           </p>
         </div>
@@ -226,15 +355,15 @@ export function AdminDashboardClient({
             type="button"
             onClick={handleSeedDatabase}
             disabled={seeding}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
-            <Database className="h-3.5 w-3.5 text-blue-600" />
+            <Database className="h-3.5 w-3.5 text-orange-600" />
             {seeding ? 'Seeding...' : 'Seed Catalogue'}
           </button>
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-800"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out
@@ -242,8 +371,63 @@ export function AdminDashboardClient({
         </div>
       </div>
 
+      {/* Revenue & Analytics Cards */}
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
+            <span>Total Revenue</span>
+            <IndianRupee className="h-4 w-4 text-orange-600" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-zinc-900 dark:text-white">
+            {formatPrice(analytics.totalRevenue, 'INR')}
+          </p>
+          <p className="mt-1 text-[11px] text-zinc-500">
+            This month: {formatPrice(analytics.monthRevenue, 'INR')}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
+            <span>Paid Orders</span>
+            <ShoppingBag className="h-4 w-4 text-orange-600" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-zinc-900 dark:text-white">
+            {analytics.paidOrdersCount}
+          </p>
+          <p className="mt-1 text-[11px] text-zinc-500">
+            Pending payment: {analytics.pendingOrdersCount}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
+            <span>Avg Order Value</span>
+            <TrendingUp className="h-4 w-4 text-orange-600" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-zinc-900 dark:text-white">
+            {formatPrice(analytics.avgOrderValue, 'INR')}
+          </p>
+          <p className="mt-1 text-[11px] text-zinc-500">
+            Across online &amp; store bills
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
+            <span>Invoices Issued</span>
+            <FileText className="h-4 w-4 text-orange-600" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-zinc-900 dark:text-white">
+            {analytics.totalInvoices}
+          </p>
+          <p className="mt-1 text-[11px] text-zinc-500">
+            Auto-generated + manual
+          </p>
+        </div>
+      </div>
+
       {statusMsg && (
-        <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-medium text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-200">
+        <div className="mt-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2.5 text-xs font-medium text-orange-800 dark:border-orange-900/60 dark:bg-orange-950/50 dark:text-orange-200">
           {statusMsg}
         </div>
       )}
@@ -259,7 +443,7 @@ export function AdminDashboardClient({
             {lowStockProducts.slice(0, 8).map((p) => (
               <span
                 key={p.id}
-                className="rounded-lg bg-white px-2.5 py-1 text-xs font-medium text-amber-900 shadow-2xs dark:bg-slate-900 dark:text-amber-200"
+                className="rounded-lg bg-white px-2.5 py-1 text-xs font-medium text-amber-900 shadow-2xs dark:bg-zinc-900 dark:text-amber-200"
               >
                 {p.name} ({p.stock} left)
               </span>
@@ -269,16 +453,16 @@ export function AdminDashboardClient({
       )}
 
       {/* Tabs */}
-      <div className="mt-6 flex gap-2 border-b border-slate-200 dark:border-slate-800">
-        {(['products', 'categories', 'orders'] as const).map((t) => (
+      <div className="mt-6 flex gap-2 overflow-x-auto border-b border-zinc-200 dark:border-zinc-800">
+        {(['products', 'categories', 'orders', 'invoices'] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={`border-b-2 px-4 py-2.5 text-sm font-semibold capitalize transition-colors ${
+            className={`shrink-0 border-b-2 px-4 py-2.5 text-sm font-semibold capitalize transition-colors ${
               tab === t
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                ? 'border-orange-600 text-orange-600'
+                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400'
             }`}
           >
             {t} (
@@ -286,7 +470,9 @@ export function AdminDashboardClient({
               ? products.length
               : t === 'categories'
                 ? categories.length
-                : orders.length}
+                : t === 'orders'
+                  ? orders.length
+                  : invoices.length}
             )
           </button>
         ))}
@@ -301,7 +487,7 @@ export function AdminDashboardClient({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products by name, SKU, brand..."
-              className="w-full max-w-sm rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             />
             <button
               type="button"
@@ -319,16 +505,16 @@ export function AdminDashboardClient({
                   is_featured: false,
                 })
               }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-orange-700"
             >
               <Plus className="h-4 w-4" />
               Add Product
             </button>
           </div>
 
-          <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+              <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Product</th>
                   <th className="px-4 py-3 font-semibold">SKU</th>
@@ -338,13 +524,13 @@ export function AdminDashboardClient({
                   <th className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
                 {filteredProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-900/40">
-                    <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
+                  <tr key={p.id} className="hover:bg-zinc-50/60 dark:hover:bg-zinc-900/40">
+                    <td className="px-4 py-3 font-medium text-zinc-900 dark:text-white">
                       {p.name}
                     </td>
-                    <td className="px-4 py-3 font-mono text-slate-500">{p.sku}</td>
+                    <td className="px-4 py-3 font-mono text-zinc-500">{p.sku}</td>
                     <td className="px-4 py-3 font-semibold">{formatPrice(p.price_inr, 'INR')}</td>
                     <td className="px-4 py-3">
                       <span
@@ -365,7 +551,7 @@ export function AdminDashboardClient({
                         <button
                           type="button"
                           onClick={() => setEditingProduct(p)}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                           title="Edit"
                         >
                           <Edit3 className="h-4 w-4" />
@@ -373,7 +559,7 @@ export function AdminDashboardClient({
                         <button
                           type="button"
                           onClick={() => toggleProductActive(p)}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                           title={p.is_active ? 'Hide product' : 'Show product'}
                         >
                           {p.is_active ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -406,18 +592,18 @@ export function AdminDashboardClient({
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
               placeholder="Category name"
-              className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="rounded-xl border border-zinc-200 px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             />
             <input
               type="text"
               value={newCatSlug}
               onChange={(e) => setNewCatSlug(e.target.value)}
               placeholder="Slug (optional)"
-              className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="rounded-xl border border-zinc-200 px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             />
             <button
               type="submit"
-              className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+              className="rounded-xl bg-orange-600 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-700"
             >
               Add Category
             </button>
@@ -427,10 +613,10 @@ export function AdminDashboardClient({
             {categories.map((c) => (
               <div
                 key={c.id}
-                className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"
+                className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800"
               >
-                <p className="font-bold text-slate-900 dark:text-white">{c.name}</p>
-                <p className="font-mono text-xs text-slate-500">{c.slug}</p>
+                <p className="font-bold text-zinc-900 dark:text-white">{c.name}</p>
+                <p className="font-mono text-xs text-zinc-500">{c.slug}</p>
               </div>
             ))}
           </div>
@@ -439,9 +625,9 @@ export function AdminDashboardClient({
 
       {/* Orders Tab */}
       {tab === 'orders' && (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+            <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
               <tr>
                 <th className="px-4 py-3 font-semibold">Order #</th>
                 <th className="px-4 py-3 font-semibold">Customer</th>
@@ -450,13 +636,13 @@ export function AdminDashboardClient({
                 <th className="px-4 py-3 font-semibold">Fulfillment</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
               {orders.map((o) => (
                 <tr key={o.id}>
                   <td className="px-4 py-3 font-mono font-bold">{o.order_number}</td>
                   <td className="px-4 py-3">
                     <p className="font-semibold">{o.customer_name}</p>
-                    <p className="text-slate-500">{o.customer_phone}</p>
+                    <p className="text-zinc-500">{o.customer_phone}</p>
                   </td>
                   <td className="px-4 py-3 font-semibold">{formatPrice(o.total_inr, 'INR')}</td>
                   <td className="px-4 py-3 capitalize">{o.payment_status}</td>
@@ -466,7 +652,7 @@ export function AdminDashboardClient({
                       onChange={(e) =>
                         updateOrderStatus(o.id, e.target.value as OrderStatus)
                       }
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
+                      className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
                     >
                       {(['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'] as const).map(
                         (s) => (
@@ -484,14 +670,344 @@ export function AdminDashboardClient({
         </div>
       )}
 
+      {/* Invoices Tab */}
+      {tab === 'invoices' && (
+        <div className="mt-6">
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              Includes auto-generated invoices for online Razorpay orders and manual store invoices.
+            </p>
+            <button
+              type="button"
+              onClick={() => setInvoiceModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-orange-700"
+            >
+              <Plus className="h-4 w-4" />
+              Create Invoice
+            </button>
+          </div>
+
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Invoice #</th>
+                  <th className="px-4 py-3 font-semibold">Customer</th>
+                  <th className="px-4 py-3 font-semibold">Date</th>
+                  <th className="px-4 py-3 font-semibold">Method</th>
+                  <th className="px-4 py-3 font-semibold">Total</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                {invoices.map((inv) => (
+                  <tr key={inv.id}>
+                    <td className="px-4 py-3 font-mono font-bold">{inv.invoice_number}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-semibold">{inv.customer_name}</p>
+                      {inv.customer_phone && <p className="text-zinc-500">{inv.customer_phone}</p>}
+                    </td>
+                    <td className="px-4 py-3 text-zinc-500">
+                      {new Date(inv.issued_at).toLocaleDateString('en-IN')}
+                    </td>
+                    <td className="px-4 py-3 uppercase">{inv.payment_method}</td>
+                    <td className="px-4 py-3 font-bold">{formatPrice(inv.total_inr, 'INR')}</td>
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleInvoicePaid(inv)}
+                        className={`rounded-full px-2.5 py-0.5 font-semibold capitalize ${
+                          inv.payment_status === 'paid'
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                        }`}
+                      >
+                        {inv.payment_status}
+                      </button>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-2">
+                        <Link
+                          href={`/admin/invoices/${inv.id}`}
+                          className="rounded-lg border border-zinc-200 px-2.5 py-1 text-[11px] font-semibold hover:border-orange-600 hover:text-orange-600 dark:border-zinc-700"
+                        >
+                          View / Print
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => deleteInvoice(inv.id)}
+                          className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
+                          title="Delete invoice"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Create Invoice Modal */}
+      {invoiceModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4">
+          <form
+            onSubmit={handleCreateInvoice}
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-[#09090b]"
+          >
+            <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
+              Create Tax Invoice
+            </h2>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Customer Name *</label>
+                <input
+                  required
+                  type="text"
+                  value={invCustomer.customer_name}
+                  onChange={(e) =>
+                    setInvCustomer({ ...invCustomer, customer_name: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Phone</label>
+                <input
+                  type="text"
+                  value={invCustomer.customer_phone}
+                  onChange={(e) =>
+                    setInvCustomer({ ...invCustomer, customer_phone: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Email</label>
+                <input
+                  type="email"
+                  value={invCustomer.customer_email}
+                  onChange={(e) =>
+                    setInvCustomer({ ...invCustomer, customer_email: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Customer GSTIN (Optional)</label>
+                <input
+                  type="text"
+                  value={invCustomer.customer_gstin}
+                  onChange={(e) =>
+                    setInvCustomer({ ...invCustomer, customer_gstin: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-semibold">Billing Address</label>
+                <input
+                  type="text"
+                  value={invCustomer.billing_address}
+                  onChange={(e) =>
+                    setInvCustomer({ ...invCustomer, billing_address: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                />
+              </div>
+            </div>
+
+            {/* Line Items */}
+            <div className="mt-5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                  Line Items
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setInvItems([
+                      ...invItems,
+                      { name: '', sku: '', quantity: 1, unit_price_inr: 0, total_price_inr: 0 },
+                    ])
+                  }
+                  className="text-xs font-semibold text-orange-600 hover:text-orange-700"
+                >
+                  + Add Row
+                </button>
+              </div>
+
+              <div className="mt-2 space-y-2">
+                {invItems.map((item, idx) => (
+                  <div key={idx} className="grid grid-cols-12 gap-2">
+                    <select
+                      className="col-span-5 rounded-lg border border-zinc-200 px-2 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+                      value=""
+                      onChange={(e) => {
+                        const prod = products.find((p) => p.id === e.target.value);
+                        if (!prod) return;
+                        setInvItems((prev) =>
+                          prev.map((row, i) =>
+                            i === idx
+                              ? {
+                                  name: prod.name,
+                                  sku: prod.sku,
+                                  quantity: row.quantity,
+                                  unit_price_inr: prod.price_inr,
+                                  total_price_inr: prod.price_inr * row.quantity,
+                                }
+                              : row
+                          )
+                        );
+                      }}
+                    >
+                      <option value="">Pick product or type below...</option>
+                      {products.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} (₹{p.price_inr})
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      required
+                      type="text"
+                      placeholder="Item name"
+                      value={item.name}
+                      onChange={(e) =>
+                        setInvItems((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r))
+                        )
+                      }
+                      className="col-span-3 rounded-lg border border-zinc-200 px-2 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+                    />
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      value={item.quantity}
+                      onChange={(e) => {
+                        const q = Math.max(1, Number(e.target.value));
+                        setInvItems((prev) =>
+                          prev.map((r, i) =>
+                            i === idx ? { ...r, quantity: q, total_price_inr: q * r.unit_price_inr } : r
+                          )
+                        );
+                      }}
+                      className="col-span-2 rounded-lg border border-zinc-200 px-2 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+                    />
+                    <input
+                      required
+                      type="number"
+                      min={0}
+                      placeholder="₹ Rate"
+                      value={item.unit_price_inr}
+                      onChange={(e) => {
+                        const rate = Math.max(0, Number(e.target.value));
+                        setInvItems((prev) =>
+                          prev.map((r, i) =>
+                            i === idx ? { ...r, unit_price_inr: rate, total_price_inr: r.quantity * rate } : r
+                          )
+                        );
+                      }}
+                      className="col-span-2 rounded-lg border border-zinc-200 px-2 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-4">
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Discount (₹)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={invCustomer.discount_inr}
+                  onChange={(e) =>
+                    setInvCustomer({ ...invCustomer, discount_inr: Number(e.target.value) })
+                  }
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Shipping (₹)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={invCustomer.shipping_inr}
+                  onChange={(e) =>
+                    setInvCustomer({ ...invCustomer, shipping_inr: Number(e.target.value) })
+                  }
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Method</label>
+                <select
+                  value={invCustomer.payment_method}
+                  onChange={(e) =>
+                    setInvCustomer({ ...invCustomer, payment_method: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                >
+                  <option value="cash">Cash</option>
+                  <option value="upi">UPI</option>
+                  <option value="card">Card</option>
+                  <option value="bank_transfer">Bank Transfer</option>
+                  <option value="razorpay">Razorpay</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">Status</label>
+                <select
+                  value={invCustomer.payment_status}
+                  onChange={(e) =>
+                    setInvCustomer({
+                      ...invCustomer,
+                      payment_status: e.target.value as 'paid' | 'unpaid',
+                    })
+                  }
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                >
+                  <option value="paid">Paid</option>
+                  <option value="unpaid">Unpaid</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setInvoiceModalOpen(false)}
+                className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-semibold dark:border-zinc-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingInvoice}
+                className="rounded-xl bg-orange-600 px-5 py-2 text-xs font-semibold text-white hover:bg-orange-700 disabled:opacity-50"
+              >
+                {savingInvoice ? 'Creating...' : 'Save Invoice'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* Add/Edit Product Modal */}
       {editingProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4">
           <form
             onSubmit={handleSaveProduct}
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-[#0b0f19]"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-[#09090b]"
           >
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
               {editingProduct.id ? 'Edit Product' : 'Add Product'}
             </h2>
 
@@ -505,7 +1021,7 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setEditingProduct({ ...editingProduct, name: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                 />
               </div>
 
@@ -518,7 +1034,7 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setEditingProduct({ ...editingProduct, sku: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                 />
               </div>
 
@@ -530,7 +1046,7 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setEditingProduct({ ...editingProduct, brand: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                 />
               </div>
 
@@ -541,7 +1057,7 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setEditingProduct({ ...editingProduct, category_id: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                 >
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -564,7 +1080,7 @@ export function AdminDashboardClient({
                       price_inr: Number(e.target.value),
                     })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                 />
               </div>
 
@@ -581,7 +1097,7 @@ export function AdminDashboardClient({
                       stock: Number(e.target.value),
                     })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                 />
               </div>
 
@@ -597,14 +1113,14 @@ export function AdminDashboardClient({
                       low_stock_threshold: Number(e.target.value),
                     })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-semibold">Product Image</label>
                 <div className="flex items-center gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800">
                     <Upload className="h-3.5 w-3.5" />
                     {uploading ? 'Uploading...' : 'Upload Image'}
                     <input
@@ -636,7 +1152,7 @@ export function AdminDashboardClient({
                       description: e.target.value,
                     })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                 />
               </div>
 
@@ -673,14 +1189,14 @@ export function AdminDashboardClient({
               <button
                 type="button"
                 onClick={() => setEditingProduct(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold dark:border-slate-700"
+                className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-semibold dark:border-zinc-700"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-xl bg-orange-600 px-5 py-2 text-xs font-semibold text-white hover:bg-orange-700 disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save Product'}
               </button>

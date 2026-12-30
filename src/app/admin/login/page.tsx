@@ -1,12 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -22,7 +20,7 @@ export default function AdminLoginPage() {
     try {
       const supabase = createClient();
       const { error: authErr } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim(),
         password,
       });
 
@@ -32,8 +30,25 @@ export default function AdminLoginPage() {
         return;
       }
 
-      router.push('/admin');
-      router.refresh();
+      // Verify user is registered in public.admin_users before redirecting
+      const meRes = await fetch('/api/admin/me');
+      const meData = await meRes.json();
+
+      if (!meRes.ok || !meData.authenticated) {
+        setError('Signed in, but session cookie could not be verified. Please refresh and try again.');
+        setLoading(false);
+        return;
+      }
+
+      if (!meData.isAdmin) {
+        setError(
+          `Signed in as ${meData.email} (UID: ${meData.userId}), but this user is not in public.admin_users yet. Run supabase/migrations/002_admin_user.sql in Supabase SQL Editor.`
+        );
+        setLoading(false);
+        return;
+      }
+
+      window.location.assign('/admin');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.');
       setLoading(false);
@@ -42,16 +57,16 @@ export default function AdminLoginPage() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/60">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-600 text-white">
             <Lock className="h-4 w-4" />
           </span>
           <div>
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h1 className="text-lg font-bold text-zinc-900 dark:text-white">
               Admin Login
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Vertex Technologies Dashboard
             </p>
           </div>
@@ -71,7 +86,7 @@ export default function AdminLoginPage() {
 
         <form onSubmit={handleLogin} className="mt-5 space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
               Admin Email
             </label>
             <input
@@ -84,7 +99,7 @@ export default function AdminLoginPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
               Password
             </label>
             <input
