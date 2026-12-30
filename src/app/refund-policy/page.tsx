@@ -20,34 +20,34 @@ export default function RefundPolicyPage() {
             1. Order Cancellation Policy
           </h2>
           <p className="mt-2">
-            Orders can be cancelled before dispatch (typically within 2 hours of placing the order or before 3:00 PM IST on business days) by emailing {STORE_INFO.email} or calling {STORE_INFO.phone} with your order number. Once an order has been packed and handed over to the courier, it cannot be cancelled.
+            Orders may be cancelled at any time before dispatch by emailing {STORE_INFO.email} or calling {STORE_INFO.phone} with your order number. Full 100% refunds are issued with zero cancellation or restocking fees.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            2. 7-Day Dead-on-Arrival (DOA) Replacement &amp; Returns
+            2. 14-Day Return, Replacement &amp; DOA Policy
           </h2>
           <p className="mt-2">
-            If you receive a damaged, incorrect, or defective product, please contact us at {STORE_INFO.email} or {STORE_INFO.phone} within 7 days of delivery with your order number and a clear unboxing video/photos.
+            Unopened items in original packaging, as well as any item received damaged, incorrect, or defective on arrival (DOA), may be returned or replaced within 14 days of delivery. Contact {STORE_INFO.email} or {STORE_INFO.phone} with your itemized invoice or order number.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            3. Conditions for Return
+            3. Condition Guidelines
           </h2>
           <p className="mt-2">
-            Returned items must be unused, un-soldered, and in their original anti-static/retail packaging with all accessories and manuals intact. Products showing burn marks, bent pins from improper insertion, or solder residue are not eligible for return or refund.
+            For standard non-defective returns, items must be unused and un-soldered in their original packaging. Defective or damaged-in-transit items are replaced or refunded in full regardless of packaging condition.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            4. Refund Processing Timeline
+            4. Refund Processing &amp; Documentation
           </h2>
           <p className="mt-2">
-            For approved cancellations or returned items that pass inspection at our Sonwar, Srinagar store, refunds are initiated back to your original Razorpay payment method within 5–7 business days.
+            Approved refunds are processed back to the original payment method within 5–7 business days, with zero hidden deductions. Updated itemized credit/refund documentation is available upon request for personal, educational, or nonprofit/charity accounting.
           </p>
         </section>
       </div>

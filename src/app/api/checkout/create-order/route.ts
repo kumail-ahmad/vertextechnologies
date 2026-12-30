@@ -16,6 +16,15 @@ interface CreateOrderBody {
     state: string;
     pincode: string;
   };
+  billing?: {
+    separate: boolean;
+    name?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    postalCode?: string;
+    country?: string;
+  };
   items: Array<{ productId: string; quantity: number }>;
   currency?: 'INR' | 'USD';
 }
@@ -37,7 +46,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = (await req.json()) as CreateOrderBody;
-    const { customer, items, currency = 'INR' } = body;
+    const { customer, billing, items, currency = 'INR' } = body;
 
     if (
       !customer?.name?.trim() ||
@@ -50,6 +59,19 @@ export async function POST(req: NextRequest) {
     ) {
       return NextResponse.json(
         { error: 'All shipping fields are required.' },
+        { status: 400 }
+      );
+    }
+
+    if (
+      billing?.separate &&
+      (!billing.address?.trim() ||
+        !billing.city?.trim() ||
+        !billing.state?.trim() ||
+        !billing.postalCode?.trim())
+    ) {
+      return NextResponse.json(
+        { error: 'All separate billing address fields are required.' },
         { status: 400 }
       );
     }
@@ -116,12 +138,13 @@ export async function POST(req: NextRequest) {
 
     const razorpay = getRazorpayInstance();
     const rzpOrder = await razorpay.orders.create({
-      amount: totalInr * 100, // paise
+      amount: totalInr * 100, // paise (always INR)
       currency: 'INR',
       receipt: orderNumber,
       notes: {
         customer_email: customer.email,
         display_currency: currency,
+        billing_country: billing?.separate ? billing.country || 'United States' : 'India',
       },
     });
 
@@ -136,6 +159,12 @@ export async function POST(req: NextRequest) {
         city: customer.city.trim(),
         state: customer.state.trim(),
         pincode: customer.pincode.trim(),
+        billing_name: billing?.separate ? (billing.name?.trim() || customer.name.trim()) : customer.name.trim(),
+        billing_address: billing?.separate ? billing.address?.trim() : customer.address.trim(),
+        billing_city: billing?.separate ? billing.city?.trim() : customer.city.trim(),
+        billing_state: billing?.separate ? billing.state?.trim() : customer.state.trim(),
+        billing_postal_code: billing?.separate ? billing.postalCode?.trim() : customer.pincode.trim(),
+        billing_country: billing?.separate ? (billing.country || 'United States') : 'India',
         currency,
         subtotal_inr: subtotalInr,
         shipping_inr: shippingInr,

@@ -20,63 +20,56 @@ export default function TermsPage() {
             1. Acceptance of Terms
           </h2>
           <p className="mt-2">
-            By accessing or purchasing from {STORE_INFO.name} (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;), located at {STORE_INFO.address}, you agree to be bound by these Terms &amp; Conditions and our Privacy, Shipping, and Refund policies.
+            By accessing or purchasing from {STORE_INFO.name} (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;), located at {STORE_INFO.address}, you agree to these Terms &amp; Conditions and our Privacy, Shipping, and Cancellations &amp; Refunds policies.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            2. Scope of Business (Products Only)
+            2. Products Only &amp; Transparent Invoicing
           </h2>
           <p className="mt-2">
-            {STORE_INFO.name} operates exclusively as a retail and online supplier of physical electronic components, microcontroller boards, sensors, tools, computer hardware, and accessories. We do not provide repair, assembly, or installation services through this website.
+            {STORE_INFO.name} supplies physical electronic components, microcontroller boards, sensors, tools, 3D printers, computer hardware, and accessories. Every completed purchase automatically generates a full itemized tax invoice listing each product, SKU, quantity, unit price, shipping, taxes, and billing/shipping addresses — suitable for individual, educational, institutional, and nonprofit/charity grant accounting.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            3. Pricing, Taxes &amp; Dual-Currency Display
+            3. Pricing, Taxes &amp; Currency Settlement
           </h2>
           <p className="mt-2">
-            All product prices are anchored in Indian Rupees (INR) and include applicable GST unless stated otherwise. The USD ($) toggle is provided as an approximate reference for convenience; all Razorpay transactions are settled in INR at the authoritative server-side database price at the time of checkout.
+            All prices are transparent with no hidden fees. Product prices are anchored in Indian Rupees (INR) and include applicable GST. The USD ($) view is provided for convenience; all Razorpay transactions settle in INR at the exact server-verified price. Separate US and international billing addresses are supported at checkout.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            4. Order Acceptance &amp; Stock Reservation
+            4. Order Confirmation &amp; Availability
           </h2>
           <p className="mt-2">
-            Placing an item in your cart does not reserve inventory. An order is confirmed and stock is deducted only after Razorpay payment verification succeeds. In the rare event of a stock discrepancy, we will notify you and issue a full refund to your original payment method.
+            Orders are confirmed and stock is reserved upon payment verification. If an item is unexpectedly unavailable after payment, we will notify you promptly and issue a full 100% refund to your original payment method.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            5. Manufacturer Warranty &amp; ESD Responsibility
+            5. Manufacturer Warranty &amp; Brand Independence
           </h2>
           <p className="mt-2">
-            Branded computer hardware (such as monitors, SSDs, RAM, routers, and peripherals) carries the respective manufacturer&apos;s warranty as per their Indian warranty terms. We do not claim to be an authorised dealer for any brand unless explicitly stated. Open-frame development boards, ICs, MOSFETs, and sensors must be handled with proper ESD precautions and correct voltage limits; damage caused by reverse polarity, over-voltage, short circuits, or soldering is not covered.
+            Branded hardware carries the respective manufacturer&apos;s warranty as per their terms. {STORE_INFO.name} operates as an independent hardware retailer and does not claim to be an authorised dealer for any third-party brand unless explicitly stated.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            6. Governing Law &amp; Jurisdiction
+            6. Governing Law &amp; Contact
           </h2>
           <p className="mt-2">
-            These terms are governed by the laws of India. Any disputes arising from orders or use of this website shall be subject to the exclusive jurisdiction of the courts in Srinagar, Jammu &amp; Kashmir.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            7. Contact &amp; Grievance Officer
-          </h2>
-          <p className="mt-2">
+            These terms are governed by the laws of India, with jurisdiction in Srinagar, Jammu &amp; Kashmir.
+            <br />
             {STORE_INFO.name}, {STORE_INFO.address}
             <br />
-            Phone: {STORE_INFO.phone} • Email: {STORE_INFO.email} • Grievance: {STORE_INFO.grievanceEmail}
+            Phone: {STORE_INFO.phone} • Email: {STORE_INFO.email}
           </p>
         </section>
       </div>
