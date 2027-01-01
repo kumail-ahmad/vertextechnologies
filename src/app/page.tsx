@@ -4,11 +4,11 @@ import {
   ArrowRight,
   Box,
   Cpu,
+  FileText,
   HardDrive,
   Headphones,
   Layers,
   Radio,
-  ShieldCheck,
   Truck,
   Wrench,
   Zap,
@@ -58,7 +58,7 @@ export default async function HomePage() {
                 Built for Makers, Engineers &amp; PC Builders.
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-300">
-                Arduino, ESP32, Raspberry Pi, sensors, soldering tools, SSDs, and RAM — stocked locally in Sonwar, Srinagar with transparent INR &amp; USD pricing.
+                Arduino, ESP32, Raspberry Pi, sensors, soldering tools, 3D printers, SSDs, and RAM — stocked in Barbar Shah, Srinagar with transparent INR &amp; USD reference pricing.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
@@ -79,11 +79,11 @@ export default async function HomePage() {
               <div className="mt-8 flex flex-wrap items-center gap-6 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                 <span className="flex items-center gap-1.5">
                   <Truck className="h-4 w-4 text-orange-600" />
-                  Same-Day Dispatch in Srinagar
+                  Shipping Across India
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-orange-600" />
-                  Razorpay Verified Checkout
+                  <FileText className="h-4 w-4 text-orange-600" />
+                  Itemized Order Invoices
                 </span>
               </div>
             </div>
@@ -165,7 +165,7 @@ export default async function HomePage() {
               Shop by Category
             </h2>
             <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-              Six core departments stocked for electronics builds and PC upgrades.
+              Seven core departments stocked for electronics builds, 3D printing, and PC upgrades.
             </p>
           </div>
           <Link

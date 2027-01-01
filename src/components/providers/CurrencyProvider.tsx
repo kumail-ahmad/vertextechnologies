@@ -17,7 +17,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const stored = localStorage.getItem('vt_currency') as Currency | null;
     if (stored === 'INR' || stored === 'USD') {
-      setCurrencyState(stored);
+      queueMicrotask(() => setCurrencyState(stored));
     }
   }, []);
 

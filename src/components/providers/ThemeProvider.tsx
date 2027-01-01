@@ -18,8 +18,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const stored = localStorage.getItem('vt_theme') as Theme | null;
     const initial: Theme = stored === 'dark' ? 'dark' : 'light';
-    setThemeState(initial);
     document.documentElement.classList.toggle('dark', initial === 'dark');
+    queueMicrotask(() => setThemeState(initial));
   }, []);
 
   const setTheme = (next: Theme) => {

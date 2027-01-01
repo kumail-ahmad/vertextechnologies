@@ -20,34 +20,42 @@ export default function RefundPolicyPage() {
             1. Order Cancellation Policy
           </h2>
           <p className="mt-2">
-            Orders may be cancelled at any time before dispatch by emailing {STORE_INFO.email} or calling {STORE_INFO.phone} with your order number. Full 100% refunds are issued with zero cancellation or restocking fees.
+            Orders may be cancelled before dispatch by emailing{' '}
+            <a href={STORE_INFO.emailHref} className="font-semibold text-orange-600 hover:underline">
+              {STORE_INFO.email}
+            </a>{' '}
+            or calling{' '}
+            <a href={STORE_INFO.phoneHref} className="font-semibold text-orange-600 hover:underline">
+              {STORE_INFO.phone}
+            </a>{' '}
+            with your order number. Once an order has been dispatched, it can be handled under the return policy below. Pre-dispatch cancellations receive a full 100% refund with no cancellation fees.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            2. 14-Day Return, Replacement &amp; DOA Policy
+            2. 7-Day Return &amp; Dead-on-Arrival (DOA) Replacement
           </h2>
           <p className="mt-2">
-            Unopened items in original packaging, as well as any item received damaged, incorrect, or defective on arrival (DOA), may be returned or replaced within 14 days of delivery. Contact {STORE_INFO.email} or {STORE_INFO.phone} with your itemized invoice or order number.
+            If you receive a damaged, incorrect, or defective product, or wish to return an unopened item in original packaging, please contact us within 7 days of delivery with your order number and photos/unboxing video where applicable.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            3. Condition Guidelines
+            3. Return Eligibility
           </h2>
           <p className="mt-2">
-            For standard non-defective returns, items must be unused and un-soldered in their original packaging. Defective or damaged-in-transit items are replaced or refunded in full regardless of packaging condition.
+            Non-defective returns must be unused, un-soldered, and in their original anti-static or retail packaging with all included accessories. Components damaged due to incorrect voltage, reverse polarity, or soldering after delivery are not eligible for return.
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-            4. Refund Processing &amp; Documentation
+            4. Refund Processing Timeline
           </h2>
           <p className="mt-2">
-            Approved refunds are processed back to the original payment method within 5–7 business days, with zero hidden deductions. Updated itemized credit/refund documentation is available upon request for personal, educational, or nonprofit/charity accounting.
+            Once a cancellation is confirmed or a returned item is inspected at our {STORE_INFO.shortAddress} store, approved refunds are initiated back to your original payment method within 5–7 business days.
           </p>
         </section>
       </div>

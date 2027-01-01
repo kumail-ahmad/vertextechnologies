@@ -67,11 +67,11 @@ export function SlideOutCart() {
                 <strong className="text-orange-600 dark:text-orange-400">
                   {formatPrice(remainingForFreeShipping, currency)}
                 </strong>{' '}
-                more for free shipping.
+                more — Free shipping on orders of ₹1,999 or more.
               </span>
             ) : (
               <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                You unlocked free shipping!
+                Free shipping on orders of ₹1,999 or more unlocked!
               </span>
             )}
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">

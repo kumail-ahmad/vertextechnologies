@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { STORE_INFO } from '@/lib/constants';
 
 export default function ContactPage() {
@@ -12,7 +12,7 @@ export default function ContactPage() {
         Visit or Reach Us
       </h1>
       <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-300">
-        Need help checking stock, placing a bulk component order, or tracking a shipment? Reach our Sonwar, Srinagar counter directly.
+        Need help checking product availability, bulk quantities, or order status? Reach our {STORE_INFO.shortAddress} store directly.
       </p>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -20,20 +20,44 @@ export default function ContactPage() {
           <MapPin className="h-5 w-5 text-orange-600" />
           <h2 className="mt-3 text-sm font-bold text-zinc-900 dark:text-white">Store Address</h2>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{STORE_INFO.address}</p>
+          <a
+            href={STORE_INFO.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700"
+          >
+            Open in Google Maps <ExternalLink className="h-3 w-3" />
+          </a>
         </div>
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/50">
           <Phone className="h-5 w-5 text-orange-600" />
           <h2 className="mt-3 text-sm font-bold text-zinc-900 dark:text-white">Phone &amp; WhatsApp</h2>
-          <p className="mt-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">{STORE_INFO.phone}</p>
-          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Landline: {STORE_INFO.altPhone}</p>
+          <a
+            href={STORE_INFO.phoneHref}
+            className="mt-1 block text-sm font-semibold text-zinc-900 hover:text-orange-600 dark:text-zinc-100"
+          >
+            {STORE_INFO.phone}
+          </a>
+          <a
+            href={STORE_INFO.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700"
+          >
+            <MessageCircle className="h-3.5 w-3.5" /> Message on WhatsApp
+          </a>
         </div>
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/50">
           <Mail className="h-5 w-5 text-orange-600" />
           <h2 className="mt-3 text-sm font-bold text-zinc-900 dark:text-white">Email</h2>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">Support: {STORE_INFO.email}</p>
-          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Grievance: {STORE_INFO.grievanceEmail}</p>
+          <a
+            href={STORE_INFO.emailHref}
+            className="mt-1 block text-sm font-semibold text-zinc-700 hover:text-orange-600 dark:text-zinc-300"
+          >
+            {STORE_INFO.email}
+          </a>
         </div>
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/50">

@@ -11,38 +11,55 @@ export default function PrivacyPolicyPage() {
         Privacy Policy
       </h1>
       <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-        Effective Date: December 30, 2026 • {STORE_INFO.name}
+        Effective Date: January 1, 2027 • {STORE_INFO.name}
       </p>
 
       <div className="mt-8 space-y-6 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
         <section>
-          <h2 className="text-base font-bold text-zinc-900 dark:text-white">1. Data We Collect</h2>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">1. Information We Collect</h2>
           <p className="mt-2">
-            When you place an order at {STORE_INFO.name}, we collect your full name, email address, phone number, and shipping address (including city, state, and PIN code) solely to process, pack, ship, and support your order.
+            When you place an order at {STORE_INFO.name} ({STORE_INFO.address}), we collect the following information solely to process, ship, and invoice your purchase:
           </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li><strong>Contact Information:</strong> Your full name, email address, and phone number.</li>
+            <li><strong>Shipping Address:</strong> Street address, city, state/UT, and PIN code within India for order delivery.</li>
+            <li><strong>Separate Billing Address:</strong> If you provide a separate billing address (including US or international billing details), we store the billing name, street address, city, state, postal code, and country on your order and itemized invoice.</li>
+            <li><strong>Order &amp; Payment References:</strong> Purchased items, quantities, order totals, and payment gateway order/transaction reference IDs.</li>
+          </ul>
         </section>
+
         <section>
-          <h2 className="text-base font-bold text-zinc-900 dark:text-white">2. Payment Processing</h2>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">2. Payment Processing Security</h2>
           <p className="mt-2">
-            All online payments are handled by Razorpay. We never receive, process, or store your card numbers, CVV, UPI PINs, or net-banking passwords on our servers.
+            Online payments are processed through Razorpay when enabled. {STORE_INFO.name} never collects, views, or stores your credit/debit card numbers, CVV, UPI PINs, or net-banking passwords on our servers. We only retain payment verification reference IDs and payment status for order fulfillment and accounting.
           </p>
         </section>
+
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">3. Cookies &amp; Browser Storage</h2>
           <p className="mt-2">
-            We use local storage in your browser to persist your shopping cart, saved wishlist items, dark/light theme preference, and currency display choice (INR or USD). Essential authentication cookies are used only for admin dashboard sessions.
+            We use browser <code>localStorage</code> to save your shopping cart items, saved wishlist products, light/dark theme preference, and currency display preference (INR or USD). Essential HTTP cookies are used solely to maintain authenticated sessions for store administration. We do not use third-party advertising trackers.
           </p>
         </section>
+
         <section>
-          <h2 className="text-base font-bold text-zinc-900 dark:text-white">4. Data Sharing</h2>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">4. Data Sharing &amp; Retention</h2>
           <p className="mt-2">
-            We do not sell or rent customer data. Order shipping details are shared only with our courier partners and payment verification services strictly as required to deliver your purchase.
+            We do not sell, rent, or trade customer personal data. Shipping and contact details are shared only with courier/delivery partners and payment verification services strictly as necessary to deliver your order and comply with applicable Indian tax and accounting laws.
           </p>
         </section>
+
         <section>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white">5. Contact</h2>
           <p className="mt-2">
-            For data access or deletion requests, email {STORE_INFO.email} or call {STORE_INFO.phone}.
+            For any privacy questions or data correction/deletion requests, contact us at{' '}
+            <a href={STORE_INFO.emailHref} className="font-semibold text-orange-600 hover:underline">
+              {STORE_INFO.email}
+            </a>{' '}
+            or call{' '}
+            <a href={STORE_INFO.phoneHref} className="font-semibold text-orange-600 hover:underline">
+              {STORE_INFO.phone}
+            </a>.
           </p>
         </section>
       </div>

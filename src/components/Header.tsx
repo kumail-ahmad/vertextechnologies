@@ -9,6 +9,7 @@ import { useCurrency } from './providers/CurrencyProvider';
 import { useCart } from './providers/CartProvider';
 import { useToast } from './providers/ToastProvider';
 import { useWishlist } from './providers/WishlistProvider';
+import { STORE_INFO } from '@/lib/constants';
 import { Logo } from './Logo';
 
 export function Header() {
@@ -37,10 +38,10 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur-md print:hidden dark:border-zinc-800 dark:bg-[#09090b]/95">
       {/* Top announcement bar */}
-      <div className="bg-zinc-900 px-4 py-1.5 text-center text-xs font-medium text-zinc-100 dark:bg-zinc-950 dark:border-b dark:border-zinc-800">
-        Main Market, Sonwar, Srinagar 190001 • Free shipping over{' '}
+      <div className="bg-zinc-900 px-4 py-1.5 text-center text-xs font-medium text-zinc-100 dark:border-b dark:border-zinc-800 dark:bg-zinc-950">
+        {STORE_INFO.shortAddress} •{' '}
         <span className="font-bold text-orange-400">
-          {currency === 'INR' ? '₹1,999' : '$24'}
+          Free shipping on orders of ₹1,999 or more.
         </span>
       </div>
 
@@ -69,6 +70,7 @@ export function Header() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search catalogue"
               placeholder="Search Arduino, ESP32, Kingston SSD, Logitech..."
               className="w-full rounded-xl border border-zinc-200 bg-stone-50 py-2 pl-10 pr-4 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors focus:border-orange-600 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-orange-500"
             />
@@ -94,17 +96,17 @@ export function Header() {
             type="button"
             onClick={handleCurrencySwitch}
             className="inline-flex h-9 items-center rounded-lg border border-zinc-200 px-2.5 text-xs font-bold text-zinc-700 transition-colors hover:border-orange-600 hover:text-orange-600 dark:border-zinc-800 dark:text-zinc-200 dark:hover:border-orange-500"
-            title="Switch currency (INR / USD)"
+            title="Switch display currency (INR / USD)"
           >
             {currency === 'INR' ? '₹ INR' : '$ USD'}
           </button>
 
-          {/* Saved Wishlist Indicator */}
+          {/* Saved Wishlist Link */}
           <Link
-            href="/shop"
-            className="relative hidden h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 transition-colors hover:border-orange-600 hover:text-orange-600 sm:inline-flex dark:border-zinc-800 dark:text-zinc-200"
-            title="Saved items"
-            aria-label="Saved items"
+            href="/wishlist"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 transition-colors hover:border-orange-600 hover:text-orange-600 dark:border-zinc-800 dark:text-zinc-200"
+            title="Saved wishlist"
+            aria-label="Saved wishlist"
           >
             <Heart className="h-4 w-4" />
             {savedIds.length > 0 && (
@@ -152,6 +154,7 @@ export function Header() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search products"
                 placeholder="Search products..."
                 className="w-full rounded-xl border border-zinc-200 bg-stone-50 py-2 pl-9 pr-4 text-sm text-zinc-900 focus:border-orange-600 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
               />
@@ -160,6 +163,9 @@ export function Header() {
           <div className="flex flex-col gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-200">
             <Link href="/shop" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-2 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800">
               All Products
+            </Link>
+            <Link href="/wishlist" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-2 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              Wishlist ({savedIds.length})
             </Link>
             <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-2 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800">
               About Us

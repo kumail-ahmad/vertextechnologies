@@ -149,7 +149,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               Ships from {STORE_INFO.shortAddress}
             </p>
             <p className="mt-0.5">
-              Free shipping on orders over {formatPrice(STORE_INFO.freeShippingThresholdInr, currency)}.
+              Free shipping on orders of ₹1,999 or more (within India).
             </p>
           </div>
         </div>

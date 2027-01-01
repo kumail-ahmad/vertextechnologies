@@ -1,10 +1,14 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
-import { MapPin, Phone, Mail } from 'lucide-react';
+import { MapPin, Phone, Mail, MessageCircle } from 'lucide-react';
 import { STORE_INFO } from '@/lib/constants';
 import { Logo } from './Logo';
 
 export function Footer() {
+  const year = new Date().getFullYear();
+
   return (
     <footer className="border-t border-zinc-200 bg-stone-50 print:hidden dark:border-zinc-800 dark:bg-[#09090b]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -13,21 +17,41 @@ export function Footer() {
           <div>
             <Logo />
             <p className="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-              Electronics components, development boards, tools, and computer parts in Srinagar. Products only.
+              Electronics components, development boards, tools, 3D printers, and computer hardware in Srinagar. Products only.
             </p>
             <div className="mt-4 space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
-              <p className="flex items-start gap-2">
+              <a
+                href={STORE_INFO.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-2 hover:text-orange-600"
+              >
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-600" />
                 <span>{STORE_INFO.address}</span>
-              </p>
-              <p className="flex items-center gap-2">
+              </a>
+              <a
+                href={STORE_INFO.phoneHref}
+                className="flex items-center gap-2 hover:text-orange-600"
+              >
                 <Phone className="h-3.5 w-3.5 shrink-0 text-orange-600" />
                 <span>{STORE_INFO.phone}</span>
-              </p>
-              <p className="flex items-center gap-2">
+              </a>
+              <a
+                href={STORE_INFO.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-orange-600"
+              >
+                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-orange-600" />
+                <span>WhatsApp Support</span>
+              </a>
+              <a
+                href={STORE_INFO.emailHref}
+                className="flex items-center gap-2 hover:text-orange-600"
+              >
                 <Mail className="h-3.5 w-3.5 shrink-0 text-orange-600" />
                 <span>{STORE_INFO.email}</span>
-              </p>
+              </a>
             </div>
           </div>
 
@@ -54,6 +78,7 @@ export function Footer() {
             </h3>
             <ul className="mt-3 space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
               <li><Link href="/shop" className="hover:text-orange-600">All Products</Link></li>
+              <li><Link href="/wishlist" className="hover:text-orange-600">Saved Wishlist</Link></li>
               <li><Link href="/cart" className="hover:text-orange-600">Shopping Cart</Link></li>
               <li><Link href="/about" className="hover:text-orange-600">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-orange-600">Contact &amp; Location</Link></li>
@@ -75,8 +100,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-zinc-200 pt-6 text-xs text-zinc-500 sm:flex-row dark:border-zinc-800 dark:text-zinc-400">
-          <p>© 2026 {STORE_INFO.name}. All rights reserved.</p>
-          <p>Prices displayed in INR (₹) and USD ($). Secure checkout powered by Razorpay.</p>
+          <p>© {year} {STORE_INFO.name}. All rights reserved.</p>
+          <p>Prices displayed in INR (₹) with USD ($) reference. Payments settle in INR.</p>
         </div>
       </div>
     </footer>

@@ -6,6 +6,9 @@ import {
   isRazorpayConfigured,
 } from '@/lib/razorpay';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PIN_RE = /^\d{6}$/;
+
 interface CreateOrderBody {
   customer: {
     name: string;
@@ -33,14 +36,17 @@ export async function POST(req: NextRequest) {
   try {
     if (!isSupabaseConfigured()) {
       return NextResponse.json(
-        { error: 'Supabase is not configured yet. Add Supabase keys to .env.local.' },
+        { error: 'Store database is not configured yet.' },
         { status: 503 }
       );
     }
 
     if (!isRazorpayConfigured()) {
       return NextResponse.json(
-        { error: 'Razorpay keys are not configured yet. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to .env.local.' },
+        {
+          error:
+            'Online payment gateway is currently being configured. Please check back shortly or contact +91 7006353517.',
+        },
         { status: 503 }
       );
     }
@@ -59,6 +65,22 @@ export async function POST(req: NextRequest) {
     ) {
       return NextResponse.json(
         { error: 'All shipping fields are required.' },
+        { status: 400 }
+      );
+    }
+
+    if (!EMAIL_RE.test(customer.email.trim())) {
+      return NextResponse.json({ error: 'Invalid email address.' }, { status: 400 });
+    }
+
+    const phoneDigits = customer.phone.replace(/\D/g, '');
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      return NextResponse.json({ error: 'Invalid phone number.' }, { status: 400 });
+    }
+
+    if (!PIN_RE.test(customer.pincode.trim())) {
+      return NextResponse.json(
+        { error: 'Shipping PIN code must be a valid 6-digit Indian PIN code.' },
         { status: 400 }
       );
     }
@@ -134,15 +156,16 @@ export async function POST(req: NextRequest) {
     }
 
     const { subtotalInr, shippingInr, totalInr } = calculateOrderTotals(validatedItems);
+    const amountPaise = Math.round(totalInr * 100);
     const orderNumber = `VT-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
 
     const razorpay = getRazorpayInstance();
     const rzpOrder = await razorpay.orders.create({
-      amount: totalInr * 100, // paise (always INR)
+      amount: amountPaise,
       currency: 'INR',
       receipt: orderNumber,
       notes: {
-        customer_email: customer.email,
+        customer_email: customer.email.trim(),
         display_currency: currency,
         billing_country: billing?.separate ? billing.country || 'United States' : 'India',
       },
@@ -159,12 +182,16 @@ export async function POST(req: NextRequest) {
         city: customer.city.trim(),
         state: customer.state.trim(),
         pincode: customer.pincode.trim(),
-        billing_name: billing?.separate ? (billing.name?.trim() || customer.name.trim()) : customer.name.trim(),
+        billing_name: billing?.separate
+          ? billing.name?.trim() || customer.name.trim()
+          : customer.name.trim(),
         billing_address: billing?.separate ? billing.address?.trim() : customer.address.trim(),
         billing_city: billing?.separate ? billing.city?.trim() : customer.city.trim(),
         billing_state: billing?.separate ? billing.state?.trim() : customer.state.trim(),
-        billing_postal_code: billing?.separate ? billing.postalCode?.trim() : customer.pincode.trim(),
-        billing_country: billing?.separate ? (billing.country || 'United States') : 'India',
+        billing_postal_code: billing?.separate
+          ? billing.postalCode?.trim()
+          : customer.pincode.trim(),
+        billing_country: billing?.separate ? billing.country || 'United States' : 'India',
         currency,
         subtotal_inr: subtotalInr,
         shipping_inr: shippingInr,
@@ -178,10 +205,7 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (orderError || !orderRow) {
-      return NextResponse.json(
-        { error: 'Failed to save order.' },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: 'Failed to save order.' }, { status: 500 });
     }
 
     const { error: itemsError } = await supabase.from('order_items').insert(
@@ -197,10 +221,7 @@ export async function POST(req: NextRequest) {
     );
 
     if (itemsError) {
-      return NextResponse.json(
-        { error: 'Failed to save order items.' },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: 'Failed to save order items.' }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -209,7 +230,7 @@ export async function POST(req: NextRequest) {
       razorpayOrderId: rzpOrder.id,
       amountPaise: rzpOrder.amount,
       currency: 'INR',
-      keyId: process.env.RAZORPAY_KEY_ID,
+      keyId: process.env.RAZORPAY_KEY_ID?.trim(),
     });
   } catch (err) {
     console.error('create-order error:', err);

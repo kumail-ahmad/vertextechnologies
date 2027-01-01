@@ -45,7 +45,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
             </span>
           </div>
           <span className="mt-0.5 block text-[10px] font-medium tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
-            Sonwar • Srinagar
+            Barbar Shah • Srinagar
           </span>
         </div>
       )}

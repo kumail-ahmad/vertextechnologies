@@ -16,21 +16,30 @@ export default function ShippingPolicyPage() {
 
       <div className="mt-8 space-y-6 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
         <section>
-          <h2 className="text-base font-bold text-zinc-900 dark:text-white">1. Processing &amp; Dispatch</h2>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">1. Serviceable Area</h2>
           <p className="mt-2">
-            Orders confirmed before 3:00 PM IST (Monday to Saturday) are packed in anti-static/bubble-wrap packaging and dispatched the same business day from our Main Market, Sonwar, Srinagar store.
+            Physical product shipping is currently available <strong>within India only</strong>. Customers may enter a separate US or international billing address at checkout for invoicing purposes, while the shipping destination must be a valid Indian address and 6-digit PIN code.
           </p>
         </section>
+
         <section>
-          <h2 className="text-base font-bold text-zinc-900 dark:text-white">2. Shipping Rates</h2>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">2. Processing &amp; Dispatch</h2>
           <p className="mt-2">
-            Free shipping is automatically applied on all orders of ₹{STORE_INFO.freeShippingThresholdInr} or more. Orders below ₹{STORE_INFO.freeShippingThresholdInr} carry a flat ₹{STORE_INFO.flatShippingInr} shipping charge.
+            Orders confirmed before 3:00 PM IST (Monday to Saturday) are packed in protective anti-static/bubble-wrap packaging and dispatched the same business day from our {STORE_INFO.shortAddress} store. Orders placed after 3:00 PM IST or on Sundays are dispatched the next business day.
           </p>
         </section>
+
         <section>
-          <h2 className="text-base font-bold text-zinc-900 dark:text-white">3. Estimated Delivery</h2>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">3. Shipping Charges</h2>
           <p className="mt-2">
-            Srinagar local deliveries: 1–2 business days. Rest of Jammu &amp; Kashmir: 2–4 business days. Pan-India deliveries: 4–7 business days depending on PIN code serviceability.
+            <strong>Free shipping on orders of ₹{STORE_INFO.freeShippingThresholdInr.toLocaleString('en-IN')} or more.</strong> Orders below ₹{STORE_INFO.freeShippingThresholdInr.toLocaleString('en-IN')} carry a flat ₹{STORE_INFO.flatShippingInr} shipping charge.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-white">4. Estimated Delivery Timelines</h2>
+          <p className="mt-2">
+            Srinagar local deliveries: 1–2 business days. Rest of Jammu &amp; Kashmir: 2–4 business days. Other Indian states and union territories: 4–7 business days depending on courier serviceability.
           </p>
         </section>
       </div>
